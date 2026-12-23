@@ -204,6 +204,22 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 @keyframes letterUnfold{0%{opacity:0;transform:translateY(-12px) rotate(-.4deg) scaleY(.05);transform-origin:top;filter:blur(2px)}65%{opacity:1;transform:translateY(4px) rotate(-.4deg) scaleY(1.025);filter:blur(0)}100%{opacity:1;transform:rotate(-.4deg) scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.envelope-button,.envelope-button:before,.envelope-icon{transition:none}.letter.is-open{animation:none}}
 .closing-note{margin:28px auto 20px;color:#e9dfd4;font-size:clamp(1.25rem,3vw,1.8rem);font-style:italic}
+.secret-section{padding:88px 0 95px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#273d5c88,transparent 68%)}
+.secret-trigger{display:inline-flex;align-items:center;gap:12px;margin:32px auto 0;padding:16px 24px;border:1px solid #e8c88e99;border-radius:999px;background:linear-gradient(135deg,#f4dfb6,#c7a36c);color:#17213a;box-shadow:0 12px 38px #d6b16b35;font:700 .88rem Arial,sans-serif;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.secret-trigger:hover{transform:translateY(-3px);box-shadow:0 18px 48px #d6b16b4a}
+.secret-lock{font-size:1.25rem;transition:transform .45s ease}
+.secret-trigger[aria-expanded="true"] .secret-lock{transform:rotate(45deg) scale(1.2)}
+.secret-message{max-width:650px;margin:28px auto 0;padding:clamp(25px,5vw,42px);border:1px solid #e8c88e66;border-radius:22px;background:linear-gradient(145deg,#1a2d4a,#0c172b);box-shadow:0 25px 75px #0006;text-align:center}
+.secret-message[hidden]{display:none}
+.secret-message.is-open{animation:secretReveal .9s cubic-bezier(.2,.8,.2,1) both}
+.secret-stars{color:#efd29c;font-size:1.2rem;letter-spacing:.2em}
+.secret-kicker{margin:15px 0 8px;color:#e8c88e;font:600 .68rem Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.secret-message h3{margin:8px 0 20px;color:#f5e6cb;font:normal clamp(1.8rem,5vw,2.6rem) Georgia,serif}
+.secret-message p{color:#d1d9e6;font-size:1.02rem}
+.secret-message .secret-signoff{margin-top:25px;color:#e8c88e;font-style:italic;font-size:1.2rem}
+@keyframes secretReveal{from{opacity:0;transform:translateY(20px) scale(.96);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.secret-trigger,.secret-lock{transition:none}.secret-message.is-open{animation:none}}
+
 .replay-button{padding:12px 19px;font:600 .78rem Arial,sans-serif}
 @media(prefers-reduced-motion:reduce){.gallery-arrow,.wish-star,.replay-button,.envelope-button,.letter.is-open{transition:none;animation:none}}
 
@@ -356,6 +372,22 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
  <img id="lightboxImage" alt="">
  <p class="lightbox-caption" id="lightboxCaption"></p>
 </div>
+<section class="secret-section" id="secretSection">
+ <div class="wrap reveal">
+  <div class="section-kicker">One last little thing</div>
+  <h2 class="section-title">Some wishes are saved for the very end.</h2>
+  <p class="intro">You found your way through every little memory. There's one more message waiting, Captain.</p>
+  <button class="secret-trigger" id="secretTrigger" type="button" aria-expanded="false" aria-controls="secretMessage"><span class="secret-lock" aria-hidden="true">✧</span><span>Unlock your final surprise</span></button>
+  <div class="secret-message" id="secretMessage" hidden>
+   <div class="secret-stars" aria-hidden="true">✦　✧　✦</div>
+   <p class="secret-kicker">For you, Mahima</p>
+   <h3>Keep choosing your own sky, Captain.</h3>
+   <p>I hope this new chapter brings you the kind of happiness that stays long after the celebrations end. I hope you find peace in the quiet days, courage in the uncertain ones, and a hundred unexpected reasons to smile.</p>
+   <p>And whenever you look back at how far you've come, I hope you feel proud of the person who made it here.</p>
+   <p class="secret-signoff">You deserve good things. Always. ❤️</p>
+  </div>
+ </div>
+</section>
 <footer class="footer">
  <div class="wrap">
   <div class="heart">♥</div>
@@ -486,6 +518,16 @@ wishStars.forEach((star,index)=>star.addEventListener('click',()=>{
 }));
 /* Replay brings back the welcome screen without forcing audio to restart. */
 document.getElementById('replayWelcome').addEventListener('click',()=>{welcomeScreen.style.display='grid';welcomeScreen.classList.remove('is-leaving');window.scrollTo({top:0,behavior:'smooth'});});
+document.getElementById('secretTrigger').addEventListener('click',()=>{
+ const panel=document.getElementById('secretMessage'),trigger=document.getElementById('secretTrigger');
+ const open=panel.hidden;
+ panel.hidden=!open;
+ panel.classList.toggle('is-open',open);
+ trigger.setAttribute('aria-expanded',String(open));
+ trigger.innerHTML=open?'<span class="secret-lock" aria-hidden="true">✦</span><span>Your surprise is open</span>':'<span class="secret-lock" aria-hidden="true">✧</span><span>Unlock your final surprise</span>';
+ if(open)window.setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'center'}),120);
+});
+
 
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
