@@ -132,6 +132,18 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 @keyframes cardArrive{from{opacity:.25;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.welcome-screen:before,.welcome-screen:after,.welcome-content,.welcome-stars,.hero .spark,.hero h1,.hero .eyebrow,.hero> .wrap>p,.hero .cta,.hero .soundtrack,.photo-card,.confetti-piece{animation:none!important;transition:none!important}}
 
+
+/* Keep the full cake photo visible, including Mahima's face */
+.photo-grid .photo-card img[src="mahima-cake.jpg"]{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ aspect-ratio:auto!important;
+ object-fit:contain!important;
+ object-position:center top!important;
+ background:#0b172a;
+}
+
 </style>
 </head>
 <body>
