@@ -84,7 +84,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 <body>
 <div id="scrollProgress" aria-hidden="true"></div>
 <div class="stars" aria-hidden="true"></div>
-<button class="music-toggle" id="musicToggle" type="button" aria-pressed="false" aria-label="Turn on optional ambient music"><span class="music-dot"></span><span id="musicLabel">Music off · tap to play</span></button>
+
 <main>
 <header class="hero">
  <div class="wrap">
@@ -173,50 +173,6 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
 
-<script>
-/* Optional original ambient soundscape. Starts only after the visitor taps the music control. */
-(()=>{
- const button=document.getElementById('musicToggle');
- const label=document.getElementById('musicLabel');
- const progress=document.getElementById('scrollProgress');
- let ctx=null, master=null, playing=false, nodes=[];
- const notes=[130.81,164.81,196.00,246.94];
- function startSound(){
-  const AudioContext=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContext)return false;
-  ctx=ctx||new AudioContext();
-  if(ctx.state==='suspended')ctx.resume();
-  master=ctx.createGain();master.gain.value=0.0001;master.connect(ctx.destination);
-  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=620;filter.connect(master);
-  notes.forEach((hz,i)=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type=i%2?'sine':'triangle';osc.frequency.value=hz;gain.gain.value=i===0?.12:.055;
-   osc.connect(gain);gain.connect(filter);osc.start();nodes.push(osc,gain);
-  });
-  master.gain.setTargetAtTime(.075,ctx.currentTime,1.8);
-  return true;
- }
- function stopSound(){
-  if(!ctx||!master)return;
-  master.gain.setTargetAtTime(.0001,ctx.currentTime,.45);
-  const old=nodes.slice();nodes=[];
-  window.setTimeout(()=>old.forEach(n=>{try{n.stop?.();n.disconnect()}catch(e){}}),1800);
-  window.setTimeout(()=>{try{master.disconnect()}catch(e){}},1900);
- }
- button.addEventListener('click',()=>{
-  if(!playing){
-   if(!startSound()){label.textContent='Music unavailable';return;}
-   playing=true;button.setAttribute('aria-pressed','true');label.textContent='Music on · tap to pause';
-  }else{
-   stopSound();playing=false;button.setAttribute('aria-pressed','false');label.textContent='Music off · tap to play';
-  }
- });
- function updateProgress(){
-  const max=document.documentElement.scrollHeight-window.innerHeight;
-  progress.style.width=(max>0?(window.scrollY/max)*100:0)+'%';
- }
- window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
-})();
-</script>
+
 </body>
 </html>
