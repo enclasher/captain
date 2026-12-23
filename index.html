@@ -171,10 +171,25 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .photo-lightbox img{max-width:min(92vw,1000px);max-height:78vh;object-fit:contain;border:8px solid #f5eadb;border-bottom-width:42px;border-radius:3px;box-shadow:0 25px 90px #000b}
 .lightbox-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border:1px solid #e8c88e88;border-radius:50%;background:#172640;color:#fff;font-size:1.4rem;cursor:pointer}
 .lightbox-caption{position:absolute;bottom:25px;left:20px;right:20px;text-align:center;color:#f4e8d4;font: .9rem Arial,sans-serif}
-.wishes{padding:78px 0 90px;text-align:center;background:radial-gradient(ellipse at center,#24395766,transparent 70%)}
-.wish-sky{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:18px;max-width:650px;margin:34px auto 0}
-.wish-star{width:58px;height:58px;border-radius:50%;font-size:1.45rem;color:#e8c88e;box-shadow:0 0 24px #e8c88e22}
-.wish-message{min-height:70px;max-width:540px;margin:25px auto 0;padding:20px;border:1px solid #e8c88e55;border-radius:16px;background:#14233dcc;color:#f4e8d4;font-size:1.05rem}
+.wishes{padding:88px 0 100px;text-align:center;background:radial-gradient(ellipse at center,#24395775,transparent 70%)}
+.wish-sky{position:relative;width:min(620px,100%);height:clamp(290px,58vw,390px);margin:28px auto 0;overflow:hidden;border:1px solid #9eb5d51c;border-radius:28px;background:radial-gradient(ellipse at center,#20365366,transparent 68%),linear-gradient(145deg,#0c1729aa,#101e35aa);box-shadow:inset 0 0 65px #9eb5d50a,0 20px 55px #0003}
+.wish-sky:before,.wish-sky:after{content:"";position:absolute;inset:12% 8%;border:1px solid #e8c88e12;border-radius:50%;transform:rotate(-18deg);pointer-events:none}
+.wish-sky:after{inset:22% 3%;transform:rotate(28deg);border-color:#9eb5d512}
+.wish-star{position:absolute;z-index:2;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font-size:1.5rem;color:#f0d69e;background:radial-gradient(circle,#344c6c,#172943 68%);border:1px solid #e8c88e88;box-shadow:0 0 18px #e8c88e30,0 0 42px #8eadd51c;animation:starFloat 4s ease-in-out infinite}
+.wish-star:before{content:"";position:absolute;inset:-8px;border:1px solid #e8c88e35;border-radius:50%;animation:starPulse 2.8s ease-in-out infinite}
+.wish-star:nth-child(1){left:13%;top:20%;animation-delay:-.4s}
+.wish-star:nth-child(2){left:43%;top:10%;animation-delay:-1.7s}
+.wish-star:nth-child(3){right:12%;top:30%;animation-delay:-2.4s}
+.wish-star:nth-child(4){left:25%;bottom:13%;animation-delay:-1.1s}
+.wish-star:nth-child(5){right:24%;bottom:12%;animation-delay:-2.9s}
+.wish-star:focus-visible{outline:2px solid #fff;outline-offset:8px}
+.wish-star.is-selected{color:#fff5d9;background:radial-gradient(circle,#9c8052,#263c5a 72%);box-shadow:0 0 25px #f4d99b99,0 0 70px #e8c88e55;transform:scale(1.13)}
+.wish-message{display:grid;place-items:center;min-height:88px;max-width:540px;margin:24px auto 0;padding:20px 24px;border:1px solid #e8c88e55;border-radius:16px;background:linear-gradient(145deg,#172944eF,#0e1a30eF);color:#f4e8d4;font-size:1.05rem;box-shadow:0 15px 45px #0003;transition:opacity .25s ease,transform .25s ease}
+.wish-message.is-changing{opacity:0;transform:translateY(8px)}
+@keyframes starFloat{50%{translate:0 -8px}}
+@keyframes starPulse{50%{transform:scale(1.22);opacity:.35}}
+@media(max-width:480px){.wish-sky{height:310px}.wish-star{width:52px;height:52px}.wish-star:nth-child(1){left:9%}.wish-star:nth-child(3){right:8%}.wish-star:nth-child(4){left:19%}.wish-star:nth-child(5){right:17%}}
+@media(prefers-reduced-motion:reduce){.wish-star,.wish-star:before,.wish-message{animation:none;transition:none}}
 .envelope-wrap{text-align:center;margin:30px auto 0;perspective:1100px}
 .envelope-button{position:relative;isolation:isolate;display:grid;place-items:center;gap:8px;width:min(340px,100%);min-height:190px;margin:auto;padding:25px 24px 20px;border:1px solid #d9c18c99;border-radius:18px 18px 22px 22px;background:linear-gradient(145deg,#1c3150,#101d34);box-shadow:0 22px 55px #0006,inset 0 1px #ffffff20;overflow:hidden;font:600 .86rem Arial,sans-serif;letter-spacing:.03em;color:#f4e8d4}
 .envelope-button:before{content:"";position:absolute;inset:0 0 auto;height:56%;background:linear-gradient(145deg,#e9d5ae,#b99360);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .75s cubic-bezier(.2,.75,.25,1);z-index:-1}
@@ -327,7 +342,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
   <h2 class="section-title">Pick a little star, Captain.</h2>
   <p class="intro">There are a few things I hope life brings your way. Tap a star to uncover one.</p>
   <div class="wish-sky">
-   <button class="wish-star" type="button" data-wish="May you always find the courage to chase the things that make your heart feel alive.">✦</button>
+   <button class="wish-star" type="button" aria-pressed="false" data-wish="May you always find the courage to chase the things that make your heart feel alive.">✦</button>
    <button class="wish-star" type="button" data-wish="May the days ahead bring you peace, good health and countless reasons to smile.">✧</button>
    <button class="wish-star" type="button" data-wish="May your hard work keep opening doors you once only dreamed about.">✦</button>
    <button class="wish-star" type="button" data-wish="May you always be surrounded by people who celebrate you sincerely.">✧</button>
@@ -462,7 +477,13 @@ renderDeck();
 /* The letter is revealed on request, preserving the complete approved wording. */
 const letterButton=document.getElementById('openLetter'),captainLetter=document.getElementById('captainLetter');
 letterButton.addEventListener('click',()=>{const open=captainLetter.classList.toggle('is-open');letterButton.setAttribute('aria-expanded',String(open));letterButton.innerHTML=open?'<span class="envelope-icon">💌</span><span>Close the letter</span>':'<span class="envelope-icon">✉️</span><span>Open the letter meant for you</span>';if(open)window.setTimeout(()=>captainLetter.scrollIntoView({behavior:'smooth',block:'start'}),180)});
-document.querySelectorAll('.wish-star').forEach(star=>star.addEventListener('click',()=>{document.getElementById('wishMessage').textContent=star.dataset.wish}));
+const wishStars=[...document.querySelectorAll('.wish-star')],wishMessage=document.getElementById('wishMessage');
+wishStars.forEach((star,index)=>star.addEventListener('click',()=>{
+ wishStars.forEach(item=>{item.classList.remove('is-selected');item.setAttribute('aria-pressed','false')});
+ star.classList.add('is-selected');star.setAttribute('aria-pressed','true');
+ wishMessage.classList.add('is-changing');
+ window.setTimeout(()=>{wishMessage.textContent=star.dataset.wish;wishMessage.classList.remove('is-changing')},180);
+}));
 /* Replay brings back the welcome screen without forcing audio to restart. */
 document.getElementById('replayWelcome').addEventListener('click',()=>{welcomeScreen.style.display='grid';welcomeScreen.classList.remove('is-leaving');window.scrollTo({top:0,behavior:'smooth'});});
 
