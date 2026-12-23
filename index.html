@@ -480,102 +480,89 @@ document.getElementById('openBtn').addEventListener('click',()=>{
  box.scrollIntoView({behavior:'smooth',block:'center'});
 });
 
-/* Tactile postcard deck: direct finger tracking, weighted tilt, and a responsive card underneath. */
+/* Physical postcard deck: the active card tracks the pointer and exposes the card beneath it. */
 const gallery=document.querySelector('.photo-grid');
 const postcards=[...gallery.querySelectorAll('.photo-card')];
 const galleryCount=document.getElementById('galleryCount');
-let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,dragY=0,isDragging=false,dragAxis=null,activePointerId=null,lastMoveX=0,lastMoveTime=0,velocityX=0;
+let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,dragY=0,isDragging=false,activePointerId=null,lastX=0,lastTime=0,velocityX=0;
 let galleryAnimating=false;
 function clearSwipeCue(card){card.removeAttribute('data-swipe');card.removeAttribute('data-swipe-label')}
 function renderDeck(){
  postcards.forEach((card,i)=>{
   card.classList.remove('deck-active','deck-next','deck-third','deck-hidden','deck-out-left','deck-out-right');
-  card.style.removeProperty('--deck-progress');
   const d=(i-activePostcard+postcards.length)%postcards.length;
   if(d===0)card.classList.add('deck-active');else if(d===1)card.classList.add('deck-next');else if(d===2)card.classList.add('deck-third');else card.classList.add('deck-hidden');
   card.setAttribute('aria-hidden',String(d!==0));
  });
  galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');
 }
-function resetCard(card){card.style.transition='';card.style.transform='';card.style.opacity='';card.style.filter='';card.style.boxShadow='';card.style.zIndex='';}
+function clearInline(card){['transform','transition','opacity','zIndex','boxShadow','filter'].forEach(p=>card.style.removeProperty(p))}
 function moveGallery(step){
  if(galleryAnimating)return;
  galleryAnimating=true;
- const outgoing=postcards[activePostcard];
+ const outgoing=postcards[activePostcard],nextIndex=(activePostcard+step+postcards.length)%postcards.length,incoming=postcards[nextIndex];
  clearSwipeCue(outgoing);
- outgoing.style.transition='transform .42s cubic-bezier(.2,.72,.18,1),opacity .32s ease,box-shadow .32s ease';
- outgoing.style.transform='translate3d('+(step>0?'125%':'-125%')+',-8px,0) rotate('+(step>0?19:-19)+'deg) scale(.96)';
- outgoing.style.opacity='.15';
- const nextIndex=(activePostcard+step+postcards.length)%postcards.length;
- const incoming=postcards[nextIndex];
- incoming.style.transition='transform .42s cubic-bezier(.2,.72,.18,1),opacity .32s ease';
+ outgoing.style.transition='transform .38s cubic-bezier(.18,.72,.2,1),opacity .3s ease';
+ outgoing.style.transform='translate3d('+(step>0?'125%':'-125%')+',-18px,0) rotate('+(step>0?23:-23)+'deg) scale(.94)';
+ outgoing.style.opacity='.08';
+ incoming.style.zIndex='10';
+ incoming.style.transition='transform .38s cubic-bezier(.18,.72,.2,1),opacity .3s ease';
  incoming.style.transform='translate3d(0,0,0) rotate(0deg) scale(1)';
  incoming.style.opacity='1';
- incoming.style.zIndex='9';
  activePostcard=nextIndex;
  galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');
- window.setTimeout(()=>{
-  postcards.forEach(resetCard);
-  renderDeck();
-  galleryAnimating=false;
- },450);
+ window.setTimeout(()=>{postcards.forEach(clearInline);renderDeck();galleryAnimating=false},410);
 }
 document.getElementById('galleryPrev').addEventListener('click',()=>moveGallery(-1));
 document.getElementById('galleryNext').addEventListener('click',()=>moveGallery(1));
 gallery.addEventListener('pointerdown',e=>{
  const card=postcards[activePostcard];
  if(!card.contains(e.target)||e.target.closest('button')||galleryAnimating||activePointerId!==null)return;
- activePointerId=e.pointerId;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;dragY=0;dragAxis=null;velocityX=0;lastMoveX=e.clientX;lastMoveTime=performance.now();isDragging=true;
- gallery.setPointerCapture(e.pointerId);
+ activePointerId=e.pointerId;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;dragY=0;velocityX=0;lastX=e.clientX;lastTime=performance.now();isDragging=true;
+ card.setPointerCapture(e.pointerId);
+ e.preventDefault();
 });
 gallery.addEventListener('pointermove',e=>{
  if(!isDragging||e.pointerId!==activePointerId)return;
- const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
- if(!dragAxis&&Math.hypot(dx,dy)>4)dragAxis='horizontal';
- if(dragAxis!=='horizontal')return;
  e.preventDefault();
- const now=performance.now(),dt=Math.max(1,now-lastMoveTime);
- velocityX=(e.clientX-lastMoveX)/dt;lastMoveX=e.clientX;lastMoveTime=now;
- dragX=dx;dragY=dy;
- const card=postcards[activePostcard];
- const width=Math.max(1,card.getBoundingClientRect().width);
- const progress=Math.min(1,Math.abs(dx)/width);
- const direction=dx<0?-1:1;
- const rotation=Math.max(-24,Math.min(24,(dx/width)*34+(dy/width)*10));
- const lift=Math.max(-13,Math.min(13,dy*.12));
+ dragX=e.clientX-dragStartX;dragY=e.clientY-dragStartY;
+ const now=performance.now(),dt=Math.max(1,now-lastTime);
+ velocityX=(e.clientX-lastX)/dt;lastX=e.clientX;lastTime=now;
+ const card=postcards[activePostcard],under=postcards[(activePostcard+1)%postcards.length];
+ const width=Math.max(1,card.getBoundingClientRect().width),p=Math.min(1,Math.abs(dragX)/width),sign=dragX<0?-1:1;
+ const angle=Math.max(-28,Math.min(28,dragX/width*42+dragY/width*12));
  card.style.transition='none';
- card.style.transform='translate3d('+dx+'px,'+lift+'px,0) rotate('+rotation+'deg) scale('+(1-progress*.035)+')';
- card.style.opacity=String(1-progress*.12);
- card.style.boxShadow='0 '+(25+progress*12)+'px '+(65+progress*18)+'px rgba(0,0,0,'+(.48+progress*.16)+')';
- const under=postcards[(activePostcard+1)%postcards.length];
+ card.style.transform='translate3d('+dragX+'px,'+(dragY*.12)+'px,0) rotate('+angle+'deg) scale('+(1-p*.045)+')';
+ card.style.opacity=String(1-p*.18);
+ card.style.boxShadow='0 '+(28+p*18)+'px '+(70+p*25)+'px rgba(0,0,0,'+(.5+p*.18)+')';
  under.style.transition='none';
- under.style.transform='translate3d('+(direction*progress*-7)+'px,'+(12-progress*12)+'px,0) rotate('+(2.4*direction*(1-progress))+'deg) scale('+( .965+progress*.035)+')';
- under.style.opacity=String(.82+progress*.18);
- if(progress>.045){card.dataset.swipe=dx<0?'left':'right';card.dataset.swipeLabel=dx<0?'NEXT':'BACK'}else clearSwipeCue(card);
+ under.style.transform='translate3d('+(sign*-p*22)+'px,'+(12-p*12)+'px,0) rotate('+(sign*2.4*(1-p))+'deg) scale('+( .965+p*.035)+')';
+ under.style.opacity=String(.84+p*.16);
+ under.style.filter='brightness('+(0.94+p*.06)+')';
+ if(Math.abs(dragX)>18){card.dataset.swipe=dragX<0?'left':'right';card.dataset.swipeLabel=dragX<0?'NEXT':'BACK'}else clearSwipeCue(card);
 });
 function finishDrag(e){
  if(!isDragging||e.pointerId!==activePointerId)return;
  isDragging=false;activePointerId=null;
- const card=postcards[activePostcard];
+ const card=postcards[activePostcard],under=postcards[(activePostcard+1)%postcards.length];
  const width=Math.max(1,card.getBoundingClientRect().width);
- const committed=e.type!=='pointercancel'&&dragAxis==='horizontal'&&(Math.abs(dragX)>width*.18||Math.abs(velocityX)>.42);
- if(committed){
+ const commit=e.type!=='pointercancel'&&(Math.abs(dragX)>width*.2||Math.abs(velocityX)>.48);
+ if(commit){
   const step=dragX<0?1:-1;
   clearSwipeCue(card);
-  card.style.transition='transform .34s cubic-bezier(.18,.72,.18,1),opacity .28s ease';
-  card.style.transform='translate3d('+(step<0?'-125%':'125%')+',-12px,0) rotate('+(step*20)+'deg) scale(.95)';
-  card.style.opacity='.05';
-  window.setTimeout(()=>moveGallery(step),35);
+  card.style.transition='transform .28s cubic-bezier(.2,.7,.2,1),opacity .25s ease';
+  card.style.transform='translate3d('+(step>0?'125%':'-125%')+',-18px,0) rotate('+(step>0?25:-25)+'deg) scale(.94)';
+  card.style.opacity='.02';
+  window.setTimeout(()=>moveGallery(step),20);
  }else{
   clearSwipeCue(card);
-  card.style.transition='transform .48s cubic-bezier(.18,.82,.22,1),opacity .35s ease,box-shadow .35s ease';
+  card.style.transition='transform .46s cubic-bezier(.18,.82,.22,1),opacity .35s ease,box-shadow .35s ease';
   card.style.transform='';card.style.opacity='';card.style.boxShadow='';
-  const under=postcards[(activePostcard+1)%postcards.length];
-  under.style.transition='transform .48s cubic-bezier(.18,.82,.22,1),opacity .35s ease';
-  under.style.transform='';under.style.opacity='';
-  window.setTimeout(()=>{card.style.transition='';under.style.transition=''},500);
+  under.style.transition='transform .46s cubic-bezier(.18,.82,.22,1),opacity .35s ease,filter .35s ease';
+  under.style.transform='';under.style.opacity='';under.style.filter='';
+  window.setTimeout(()=>{card.style.transition='';under.style.transition=''},480);
  }
- dragX=0;dragY=0;dragAxis=null;velocityX=0;
+ dragX=0;dragY=0;velocityX=0;
 }
 gallery.addEventListener('pointerup',finishDrag);
 gallery.addEventListener('pointercancel',finishDrag);
