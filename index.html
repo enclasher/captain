@@ -219,8 +219,12 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .full-moon{position:absolute;top:clamp(38px,8vh,105px);right:clamp(24px,11vw,170px);width:clamp(118px,19vw,245px);aspect-ratio:1;border-radius:50%;opacity:.96;
  background-image:url('https://raw.githubusercontent.com/enclasher/captain/main/moon.png');
  background-size:contain;background-position:center;background-repeat:no-repeat;
- box-shadow:0 0 24px 5px #e8e8d944,0 0 72px 28px #c7d7f044,0 0 160px 65px #9db9e526;
- filter:contrast(1.04) saturate(.82);
+ /* A soft rim follows the moon's actual transparent silhouette, not the square image box. */
+ filter:contrast(1.04) saturate(.82)
+         drop-shadow(0 0 2px rgba(255,250,229,.95))
+         drop-shadow(0 0 8px rgba(230,237,255,.72))
+         drop-shadow(0 0 22px rgba(190,211,255,.38))
+         drop-shadow(0 0 58px rgba(157,185,229,.20));
 }
 .full-moon:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(ellipse at 38% 46%,#6e77800a 0 1px,#ffffff08 2px 3px,transparent 4px 8px);mix-blend-mode:multiply;opacity:.8}
 .full-moon:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 42%,#303b4c22 100%);box-shadow:inset -18px -8px 32px #17243b66}
