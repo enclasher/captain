@@ -102,6 +102,8 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .photo-grid .photo-card.deck-hidden{z-index:1;opacity:0;transform:translate3d(0,35px,0) scale(.9);pointer-events:none}
 .photo-grid .photo-card.deck-out-left{z-index:8;opacity:0;transform:translate3d(-115%,18px,0) rotate(-16deg) scale(.94);pointer-events:none}
 .photo-grid .photo-card.deck-out-right{z-index:8;opacity:0;transform:translate3d(115%,18px,0) rotate(16deg) scale(.94);pointer-events:none}
+.photo-grid .photo-card.deck-active{touch-action:pan-y;transform-origin:50% 85%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.photo-grid .photo-card.deck-next{filter:brightness(.94);box-shadow:0 18px 48px #0006}
 .photo-grid .photo-card{will-change:transform,opacity; -webkit-user-select:none;user-select:none}
 .photo-grid .photo-card::after{content:attr(data-swipe-label);position:absolute;top:28px;padding:8px 13px;border:2px solid currentColor;border-radius:9px;color:#a27c43;background:#f8f0e5d9;font:700 .8rem Arial,sans-serif;letter-spacing:.16em;opacity:0;transform:scale(.86);transition:opacity .12s ease,transform .12s ease;pointer-events:none}
 .photo-grid .photo-card[data-swipe="right"]::after{left:25px;opacity:1;transform:rotate(-10deg) scale(1)}
@@ -478,72 +480,104 @@ document.getElementById('openBtn').addEventListener('click',()=>{
  box.scrollIntoView({behavior:'smooth',block:'center'});
 });
 
-/* Swipeable stacked deck with pointer gestures and accessible arrow controls */
+/* Tactile postcard deck: direct finger tracking, weighted tilt, and a responsive card underneath. */
 const gallery=document.querySelector('.photo-grid');
 const postcards=[...gallery.querySelectorAll('.photo-card')];
 const galleryCount=document.getElementById('galleryCount');
-let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,dragY=0,isDragging=false,dragAxis=null,activePointerId=null;
-function renderDeck(){postcards.forEach((card,i)=>{card.classList.remove('deck-active','deck-next','deck-third','deck-hidden','deck-out-left','deck-out-right');const d=(i-activePostcard+postcards.length)%postcards.length;if(d===0)card.classList.add('deck-active');else if(d===1)card.classList.add('deck-next');else if(d===2)card.classList.add('deck-third');else card.classList.add('deck-hidden');card.setAttribute('aria-hidden',String(d!==0));});galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');}
+let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,dragY=0,isDragging=false,dragAxis=null,activePointerId=null,lastMoveX=0,lastMoveTime=0,velocityX=0;
 let galleryAnimating=false;
 function clearSwipeCue(card){card.removeAttribute('data-swipe');card.removeAttribute('data-swipe-label')}
+function renderDeck(){
+ postcards.forEach((card,i)=>{
+  card.classList.remove('deck-active','deck-next','deck-third','deck-hidden','deck-out-left','deck-out-right');
+  card.style.removeProperty('--deck-progress');
+  const d=(i-activePostcard+postcards.length)%postcards.length;
+  if(d===0)card.classList.add('deck-active');else if(d===1)card.classList.add('deck-next');else if(d===2)card.classList.add('deck-third');else card.classList.add('deck-hidden');
+  card.setAttribute('aria-hidden',String(d!==0));
+ });
+ galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');
+}
+function resetCard(card){card.style.transition='';card.style.transform='';card.style.opacity='';card.style.filter='';card.style.boxShadow='';card.style.zIndex='';}
 function moveGallery(step){
  if(galleryAnimating)return;
  galleryAnimating=true;
  const outgoing=postcards[activePostcard];
  clearSwipeCue(outgoing);
- outgoing.style.transition='transform .52s cubic-bezier(.18,.78,.22,1),opacity .42s ease';
- outgoing.style.transform='translate3d('+(step>0?'150%':'-150%')+',-18px,0) rotate('+(step>0?24:-24)+'deg) scale(.94)';
- outgoing.style.opacity='0';
- activePostcard=(activePostcard+step+postcards.length)%postcards.length;
- const incoming=postcards[activePostcard];
- incoming.style.transition='transform .52s cubic-bezier(.18,.78,.22,1),opacity .42s ease';
+ outgoing.style.transition='transform .42s cubic-bezier(.2,.72,.18,1),opacity .32s ease,box-shadow .32s ease';
+ outgoing.style.transform='translate3d('+(step>0?'125%':'-125%')+',-8px,0) rotate('+(step>0?19:-19)+'deg) scale(.96)';
+ outgoing.style.opacity='.15';
+ const nextIndex=(activePostcard+step+postcards.length)%postcards.length;
+ const incoming=postcards[nextIndex];
+ incoming.style.transition='transform .42s cubic-bezier(.2,.72,.18,1),opacity .32s ease';
  incoming.style.transform='translate3d(0,0,0) rotate(0deg) scale(1)';
  incoming.style.opacity='1';
- incoming.style.zIndex='7';
+ incoming.style.zIndex='9';
+ activePostcard=nextIndex;
  galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');
  window.setTimeout(()=>{
-  outgoing.style.transition='';outgoing.style.transform='';outgoing.style.opacity='';outgoing.style.zIndex='';
-  incoming.style.transition='';incoming.style.transform='';incoming.style.opacity='';incoming.style.zIndex='';
-  renderDeck();galleryAnimating=false;
- },530);
+  postcards.forEach(resetCard);
+  renderDeck();
+  galleryAnimating=false;
+ },450);
 }
 document.getElementById('galleryPrev').addEventListener('click',()=>moveGallery(-1));
 document.getElementById('galleryNext').addEventListener('click',()=>moveGallery(1));
 gallery.addEventListener('pointerdown',e=>{
- if(e.target.closest('button')||galleryAnimating||activePointerId!==null)return;
- activePointerId=e.pointerId;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;dragY=0;dragAxis=null;isDragging=true;
- gallery.setPointerCapture(e.pointerId);
+ const card=postcards[activePostcard];
+ if(!card.contains(e.target)||e.target.closest('button')||galleryAnimating||activePointerId!==null)return;
+ activePointerId=e.pointerId;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;dragY=0;dragAxis=null;velocityX=0;lastMoveX=e.clientX;lastMoveTime=performance.now();isDragging=true;
+ card.setPointerCapture(e.pointerId);
 });
 gallery.addEventListener('pointermove',e=>{
  if(!isDragging||e.pointerId!==activePointerId)return;
  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
- if(!dragAxis&&Math.hypot(dx,dy)>7)dragAxis=Math.abs(dx)>Math.abs(dy)*1.12?'horizontal':'vertical';
+ if(!dragAxis&&Math.hypot(dx,dy)>6)dragAxis=Math.abs(dx)>Math.abs(dy)*1.08?'horizontal':'vertical';
  if(dragAxis!=='horizontal')return;
+ const now=performance.now(),dt=Math.max(1,now-lastMoveTime);
+ velocityX=(e.clientX-lastMoveX)/dt;lastMoveX=e.clientX;lastMoveTime=now;
  dragX=dx;dragY=dy;
  const card=postcards[activePostcard];
- const rotation=Math.max(-12,Math.min(12,dragX*.045));
- const lift=Math.max(-10,Math.min(10,dragY*.16));
- const scale=1-Math.min(.025,Math.abs(dragX)/7000);
+ const width=Math.max(1,card.getBoundingClientRect().width);
+ const progress=Math.min(1,Math.abs(dx)/width);
+ const direction=dx<0?-1:1;
+ const rotation=Math.max(-17,Math.min(17,(dx/width)*20+(dy/width)*7));
+ const lift=Math.max(-13,Math.min(13,dy*.12));
  card.style.transition='none';
- card.style.transform='translate3d('+dragX+'px,'+lift+'px,0) rotate('+rotation+'deg) scale('+scale+')';
- card.style.opacity=String(Math.max(.72,1-Math.abs(dragX)/1050));
- if(Math.abs(dragX)>28){card.dataset.swipe=dragX<0?'left':'right';card.dataset.swipeLabel=dragX<0?'NEXT':'BACK'}else clearSwipeCue(card);
+ card.style.transform='translate3d('+dx+'px,'+lift+'px,0) rotate('+rotation+'deg) scale('+(1-progress*.035)+')';
+ card.style.opacity=String(1-progress*.12);
+ card.style.boxShadow='0 '+(25+progress*12)+'px '+(65+progress*18)+'px rgba(0,0,0,'+(.48+progress*.16)+')';
+ const under=postcards[(activePostcard+1)%postcards.length];
+ under.style.transition='none';
+ under.style.transform='translate3d('+(direction*progress*-7)+'px,'+(12-progress*12)+'px,0) rotate('+(2.4*direction*(1-progress))+'deg) scale('+( .965+progress*.035)+')';
+ under.style.opacity=String(.82+progress*.18);
+ if(progress>.045){card.dataset.swipe=dx<0?'left':'right';card.dataset.swipeLabel=dx<0?'NEXT':'BACK'}else clearSwipeCue(card);
 });
 function finishDrag(e){
  if(!isDragging||e.pointerId!==activePointerId)return;
  isDragging=false;activePointerId=null;
  const card=postcards[activePostcard];
- if(dragAxis==='horizontal'&&(dragX<-105||dragX>105)){
-  clearSwipeCue(card);card.style.transition='';card.style.opacity='';moveGallery(dragX<0?1:-1);
+ const width=Math.max(1,card.getBoundingClientRect().width);
+ const committed=dragAxis==='horizontal'&&(Math.abs(dragX)>width*.24||Math.abs(velocityX)>.62);
+ if(committed){
+  const step=dragX<0?-1:1;
+  clearSwipeCue(card);
+  card.style.transition='transform .34s cubic-bezier(.18,.72,.18,1),opacity .28s ease';
+  card.style.transform='translate3d('+(step<0?'-125%':'125%')+',-12px,0) rotate('+(step*20)+'deg) scale(.95)';
+  card.style.opacity='.05';
+  window.setTimeout(()=>moveGallery(step),35);
  }else{
   clearSwipeCue(card);
-  card.style.transition='transform .34s cubic-bezier(.2,.85,.2,1),opacity .3s ease';
-  card.style.transform='';card.style.opacity='';
-  window.setTimeout(()=>{card.style.transition=''},350);
+  card.style.transition='transform .48s cubic-bezier(.18,.82,.22,1),opacity .35s ease,box-shadow .35s ease';
+  card.style.transform='';card.style.opacity='';card.style.boxShadow='';
+  const under=postcards[(activePostcard+1)%postcards.length];
+  under.style.transition='transform .48s cubic-bezier(.18,.82,.22,1),opacity .35s ease';
+  under.style.transform='';under.style.opacity='';
+  window.setTimeout(()=>{card.style.transition='';under.style.transition=''},500);
  }
- dragX=0;dragY=0;dragAxis=null;
+ dragX=0;dragY=0;dragAxis=null;velocityX=0;
 }
-gallery.addEventListener('pointerup',finishDrag);gallery.addEventListener('pointercancel',finishDrag);
+gallery.addEventListener('pointerup',finishDrag);
+gallery.addEventListener('pointercancel',finishDrag);
 gallery.addEventListener('lostpointercapture',e=>{if(isDragging&&e.pointerId===activePointerId)finishDrag(e)});
 renderDeck();
 /* The letter is revealed on request, preserving the complete approved wording. */
