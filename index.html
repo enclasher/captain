@@ -30,10 +30,61 @@ section{padding:85px 0}.section-kicker{text-align:center;color:var(--gold);font:
 .photo-card figcaption strong{display:block;color:var(--gold);font:normal 1.12rem Georgia,serif;margin-bottom:3px}
 @media(max-width:650px){.photo-grid{grid-template-columns:1fr}.photo-card img{height:auto;min-height:0;max-height:480px}.photo-card.portrait img{max-height:560px}}
 
+
+/* Captain cinematic upgrade */
+:root{--ink:#f7f3ee;--muted:#c5c8d4;--gold:#e8c88e;--rose:#dba9b6;--bg:#080f20;--panel:#111d35;--line:#344563}
+body{background:radial-gradient(ellipse at 50% -18%,#35476a 0,#121d36 38%,#080f20 78%);font-family:Georgia,'Times New Roman',serif}
+.stars{opacity:.48;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#e8c88e 1px,transparent 1px),radial-gradient(#9eb9e8 1px,transparent 1px);background-size:91px 91px,137px 137px,191px 191px;background-position:0 0,37px 51px,80px 22px;animation:starDrift 90s linear infinite}
+@keyframes starDrift{to{background-position:91px 91px,174px 188px,271px 213px}}
+.hero{min-height:100svh;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;z-index:-1;width:min(82vw,760px);aspect-ratio:1;border:1px solid #d9bd8750;border-radius:50%;box-shadow:0 0 0 34px #d9bd8708,0 0 0 70px #d9bd8705,0 0 110px #7c9bd52b;animation:halo 9s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.035);opacity:.72}}
+.hero .wrap{position:relative;padding:clamp(34px,7vw,72px) 22px;border:1px solid #b9c9e52b;border-radius:30px;background:linear-gradient(145deg,#162541a8,#0a1428b8);box-shadow:0 30px 100px #0006;backdrop-filter:blur(10px)}
+.hero h1{font-size:clamp(3.5rem,13vw,8.4rem);text-shadow:0 12px 55px #0008}
+.hero h1 span{color:#e8c88e}
+.hero p{color:#d0d6e2}
+.eyebrow,.section-kicker{color:#e8c88e}
+.cta{background:linear-gradient(135deg,#f4dfb6,#c7a36c);border:1px solid #fff2d1;box-shadow:0 12px 35px #d6b16b35, inset 0 1px #fff9;color:#17213a}
+.cta:focus-visible,.music-toggle:focus-visible{outline:2px solid #fff;outline-offset:4px}
+section{position:relative}
+section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;background:linear-gradient(90deg,transparent,#e8c88e88,transparent)}
+.photo-section{padding-top:78px}
+.photo-card,.moment{background:linear-gradient(145deg,#182944,#0e192e);border-color:#7284a044;box-shadow:0 22px 65px #0005}
+.photo-card{transition:transform .45s ease,box-shadow .45s ease}
+.photo-card:hover{transform:translateY(-7px) rotate(-.35deg);box-shadow:0 28px 75px #0008}
+.photo-card img{filter:saturate(.94);transition:filter .5s ease,transform .7s ease}
+.photo-card:hover img{filter:saturate(1.08);transform:scale(1.025)}
+.moment{border-radius:20px;transition:transform .35s ease,border-color .35s ease}
+.moment:hover{transform:translateY(-5px);border-color:#e8c88e88}
+.moment .num{color:#e8c88e}
+.big-quote{color:#e9e5df}
+.big-quote b{color:#e8c88e}
+.celebrate{background:radial-gradient(ellipse at center,#273b5b65,transparent 68%)}
+.seal{background:linear-gradient(145deg,#1c2d4a,#0c172b);border-color:#e8c88e;box-shadow:0 0 0 10px #e8c88e0b,0 0 70px #e8c88e2a}
+.congrats{color:#efd29c;text-shadow:0 8px 40px #e8c88e30;letter-spacing:.045em}
+.role{color:#d9e0eb}
+.letter{background:linear-gradient(145deg,#f8f0e5,#e8ddce);color:#273047;box-shadow:0 30px 90px #0007;border:1px solid #fff8}
+.letter:before{color:#987b59}
+.signature{color:#9b6c58}
+.footer{color:#aebbd0}
+.footer .heart{color:#e8c88e;text-shadow:0 0 20px #e8c88e66}
+#surprise{background:linear-gradient(145deg,#172844,#0d182c);border-color:#e8c88e66;box-shadow:0 18px 55px #0005}
+#scrollProgress{position:fixed;z-index:20;top:0;left:0;width:0;height:3px;background:linear-gradient(90deg,#9fb7df,#f0d39b);box-shadow:0 0 14px #e8c88e99}
+.music-toggle{position:fixed;z-index:30;right:16px;bottom:16px;border:1px solid #d9c18c77;border-radius:999px;padding:11px 15px;background:#101d34eF;color:#f4e8d4;box-shadow:0 10px 35px #0007;backdrop-filter:blur(12px);font:600 .75rem Arial,sans-serif;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;gap:8px}
+.music-toggle .music-dot{width:7px;height:7px;border-radius:50%;background:#aebbd0}
+.music-toggle[aria-pressed="true"] .music-dot{background:#e8c88e;box-shadow:0 0 12px #e8c88e;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.hero .hint{color:#b6c3d8}
+.reveal{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:650px){.hero .wrap{padding:38px 18px;border-radius:23px}.hero:before{width:105vw}.music-toggle{right:12px;bottom:12px;padding:10px 13px}section:after{margin-top:52px}}
+@media(prefers-reduced-motion:reduce){.stars,.hero:before,.music-toggle .music-dot{animation:none}.photo-card,.photo-card img,.moment{transition:none}}
+
 </style>
 </head>
 <body>
-<div class="stars"></div>
+<div id="scrollProgress" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"></div>
+<button class="music-toggle" id="musicToggle" type="button" aria-pressed="false" aria-label="Turn on optional ambient music"><span class="music-dot"></span><span id="musicLabel">Music off · tap to play</span></button>
 <main>
 <header class="hero">
  <div class="wrap">
@@ -120,6 +171,52 @@ document.getElementById('openBtn').addEventListener('click',()=>{
 });
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+
+<script>
+/* Optional original ambient soundscape. Starts only after the visitor taps the music control. */
+(()=>{
+ const button=document.getElementById('musicToggle');
+ const label=document.getElementById('musicLabel');
+ const progress=document.getElementById('scrollProgress');
+ let ctx=null, master=null, playing=false, nodes=[];
+ const notes=[130.81,164.81,196.00,246.94];
+ function startSound(){
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContext)return false;
+  ctx=ctx||new AudioContext();
+  if(ctx.state==='suspended')ctx.resume();
+  master=ctx.createGain();master.gain.value=0.0001;master.connect(ctx.destination);
+  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=620;filter.connect(master);
+  notes.forEach((hz,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type=i%2?'sine':'triangle';osc.frequency.value=hz;gain.gain.value=i===0?.12:.055;
+   osc.connect(gain);gain.connect(filter);osc.start();nodes.push(osc,gain);
+  });
+  master.gain.setTargetAtTime(.075,ctx.currentTime,1.8);
+  return true;
+ }
+ function stopSound(){
+  if(!ctx||!master)return;
+  master.gain.setTargetAtTime(.0001,ctx.currentTime,.45);
+  const old=nodes.slice();nodes=[];
+  window.setTimeout(()=>old.forEach(n=>{try{n.stop?.();n.disconnect()}catch(e){}}),1800);
+  window.setTimeout(()=>{try{master.disconnect()}catch(e){}},1900);
+ }
+ button.addEventListener('click',()=>{
+  if(!playing){
+   if(!startSound()){label.textContent='Music unavailable';return;}
+   playing=true;button.setAttribute('aria-pressed','true');label.textContent='Music on · tap to pause';
+  }else{
+   stopSound();playing=false;button.setAttribute('aria-pressed','false');label.textContent='Music off · tap to play';
+  }
+ });
+ function updateProgress(){
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(max>0?(window.scrollY/max)*100:0)+'%';
+ }
+ window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
+})();
 </script>
 </body>
 </html>
