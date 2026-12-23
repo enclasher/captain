@@ -89,7 +89,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 
 
 /* Premium stacked photo deck: swipe or tap controls, no dating-app cues */
-.photo-grid{position:relative;display:block;width:min(620px,calc(100% - 28px));height:clamp(390px,72vw,610px);max-width:620px;margin:38px auto 0;padding:0;overflow:visible;touch-action:pan-y;scroll-snap-type:none}
+.photo-grid{position:relative;display:block;width:min(620px,calc(100% - 28px));height:clamp(390px,72vw,610px);max-width:620px;margin:38px auto 0;padding:0;overflow:visible;touch-action:none;scroll-snap-type:none}
 .photo-grid .photo-card{position:absolute;inset:0;display:flex;flex-direction:column;flex:initial;width:100%;height:100%;padding:12px;border:1px solid #d8c08b99;border-radius:22px;background:linear-gradient(145deg,#f8f0e5,#e8ddce);box-shadow:0 26px 75px #0008;transform-origin:50% 92%;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .35s ease,box-shadow .35s ease;cursor:grab;user-select:none}
 .photo-grid .photo-card:active{cursor:grabbing}
 .photo-grid .photo-card img{display:block;width:100%;height:calc(100% - 66px);min-height:0;object-fit:cover;border-radius:12px;cursor:zoom-in}
@@ -102,7 +102,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .photo-grid .photo-card.deck-hidden{z-index:1;opacity:0;transform:translate3d(0,35px,0) scale(.9);pointer-events:none}
 .photo-grid .photo-card.deck-out-left{z-index:8;opacity:0;transform:translate3d(-115%,18px,0) rotate(-16deg) scale(.94);pointer-events:none}
 .photo-grid .photo-card.deck-out-right{z-index:8;opacity:0;transform:translate3d(115%,18px,0) rotate(16deg) scale(.94);pointer-events:none}
-.photo-grid .photo-card.deck-active{touch-action:pan-y;transform-origin:50% 85%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.photo-grid .photo-card.deck-active{touch-action:none;transform-origin:50% 85%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .photo-grid .photo-card.deck-next{filter:brightness(.94);box-shadow:0 18px 48px #0006}
 .photo-grid .photo-card{will-change:transform,opacity; -webkit-user-select:none;user-select:none}
 .photo-grid .photo-card::after{content:attr(data-swipe-label);position:absolute;top:28px;padding:8px 13px;border:2px solid currentColor;border-radius:9px;color:#a27c43;background:#f8f0e5d9;font:700 .8rem Arial,sans-serif;letter-spacing:.16em;opacity:0;transform:scale(.86);transition:opacity .12s ease,transform .12s ease;pointer-events:none}
@@ -526,13 +526,14 @@ gallery.addEventListener('pointerdown',e=>{
  const card=postcards[activePostcard];
  if(!card.contains(e.target)||e.target.closest('button')||galleryAnimating||activePointerId!==null)return;
  activePointerId=e.pointerId;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;dragY=0;dragAxis=null;velocityX=0;lastMoveX=e.clientX;lastMoveTime=performance.now();isDragging=true;
- card.setPointerCapture(e.pointerId);
+ gallery.setPointerCapture(e.pointerId);
 });
 gallery.addEventListener('pointermove',e=>{
  if(!isDragging||e.pointerId!==activePointerId)return;
  const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
- if(!dragAxis&&Math.hypot(dx,dy)>6)dragAxis=Math.abs(dx)>Math.abs(dy)*1.08?'horizontal':'vertical';
+ if(!dragAxis&&Math.hypot(dx,dy)>4)dragAxis='horizontal';
  if(dragAxis!=='horizontal')return;
+ e.preventDefault();
  const now=performance.now(),dt=Math.max(1,now-lastMoveTime);
  velocityX=(e.clientX-lastMoveX)/dt;lastMoveX=e.clientX;lastMoveTime=now;
  dragX=dx;dragY=dy;
@@ -540,7 +541,7 @@ gallery.addEventListener('pointermove',e=>{
  const width=Math.max(1,card.getBoundingClientRect().width);
  const progress=Math.min(1,Math.abs(dx)/width);
  const direction=dx<0?-1:1;
- const rotation=Math.max(-17,Math.min(17,(dx/width)*20+(dy/width)*7));
+ const rotation=Math.max(-24,Math.min(24,(dx/width)*34+(dy/width)*10));
  const lift=Math.max(-13,Math.min(13,dy*.12));
  card.style.transition='none';
  card.style.transform='translate3d('+dx+'px,'+lift+'px,0) rotate('+rotation+'deg) scale('+(1-progress*.035)+')';
@@ -557,9 +558,9 @@ function finishDrag(e){
  isDragging=false;activePointerId=null;
  const card=postcards[activePostcard];
  const width=Math.max(1,card.getBoundingClientRect().width);
- const committed=dragAxis==='horizontal'&&(Math.abs(dragX)>width*.24||Math.abs(velocityX)>.62);
+ const committed=e.type!=='pointercancel'&&dragAxis==='horizontal'&&(Math.abs(dragX)>width*.18||Math.abs(velocityX)>.42);
  if(committed){
-  const step=dragX<0?-1:1;
+  const step=dragX<0?1:-1;
   clearSwipeCue(card);
   card.style.transition='transform .34s cubic-bezier(.18,.72,.18,1),opacity .28s ease';
   card.style.transform='translate3d('+(step<0?'-125%':'125%')+',-12px,0) rotate('+(step*20)+'deg) scale(.95)';
