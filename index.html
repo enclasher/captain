@@ -213,6 +213,25 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 @media(prefers-reduced-motion:reduce){.gallery-arrow,.wish-star,.replay-button,.envelope-button,.letter.is-open{transition:none;animation:none}}
 
 
+
+/* Mahima's full moon: soft lunar glow behind the existing star field */
+.moonlight{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.full-moon{position:absolute;top:clamp(38px,8vh,105px);right:clamp(24px,11vw,170px);width:clamp(118px,19vw,245px);aspect-ratio:1;border-radius:50%;opacity:.88;
+ background:
+ radial-gradient(ellipse at 27% 30%,#ffffff30 0 4%,transparent 5%),
+ radial-gradient(ellipse at 68% 22%,#687b9b28 0 7%,transparent 8%),
+ radial-gradient(ellipse at 72% 63%,#71809a25 0 9%,transparent 10%),
+ radial-gradient(ellipse at 37% 72%,#6e7e9820 0 6%,transparent 7%),
+ radial-gradient(circle at 34% 28%,#fffdf0 0,#f5efd9 38%,#d9d9d0 72%,#aab8c9 100%);
+ box-shadow:0 0 24px 8px #e8e8d955,0 0 75px 30px #c7d7f044,0 0 180px 75px #9db9e52a,inset -18px -12px 32px #63718a55,inset 10px 8px 25px #fff9;
+}
+.full-moon:before,.full-moon:after{content:"";position:absolute;border-radius:50%;background:#7c879b18;filter:blur(1px)}
+.full-moon:before{width:18%;height:13%;left:20%;top:56%;box-shadow:62px -75px 0 -5px #7c879b18,92px 35px 0 -8px #7c879b20}
+.full-moon:after{width:10%;height:8%;right:23%;top:35%;box-shadow:-75px 44px 0 -3px #7c879b20}
+.stars{z-index:1;opacity:.62}
+@media(max-width:650px){.full-moon{top:5vh;right:5vw;width:clamp(112px,31vw,170px);opacity:.72}}
+@media(prefers-reduced-motion:reduce){.full-moon{animation:none}}
+
 /* Final cinematic polish: ambient gold dust, scroll rhythm and soft light */
 #ambientParticles{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;contain:strict}
 .ambient-particle{position:absolute;top:105%;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#e8c88e;opacity:0;box-shadow:0 0 10px #e8c88e99,0 0 22px #e8c88e55;animation:particleRise var(--duration) linear var(--delay) infinite}
@@ -247,6 +266,7 @@ button:focus-visible{outline:2px solid #f5dfae;outline-offset:4px}
 <div id="ambientParticles" aria-hidden="true"></div>
 
 <div id="scrollProgress" aria-hidden="true"></div>
+<div class="moonlight" aria-hidden="true"><div class="full-moon"></div></div>
 <div class="stars" aria-hidden="true"></div>
 
 <main>
