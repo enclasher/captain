@@ -144,6 +144,11 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
  background:#0b172a;
 }
 
+
+.music-stop{display:block;margin:8px auto 0;padding:10px 18px;border:1px solid #d9c18c88;border-radius:999px;background:linear-gradient(135deg,#f4dfb6,#c7a36c);color:#17213a;font:700 .78rem Arial,sans-serif;cursor:pointer;box-shadow:0 8px 22px #0003}
+.music-stop:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.music-stop:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
 </style>
 </head>
 <body>
@@ -175,11 +180,12 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
   <div class="hint">Best opened with the sound of your own happy thoughts.</div>
   <div class="soundtrack">
    <div class="soundtrack-label"><span>♫</span> A little soundtrack for you</div>
-   <audio id="captainAudio" controls preload="metadata" loop>
+   <audio id="captainAudio" preload="metadata" loop>
     <source src="audio.mp3" type="audio/mpeg">
     Your browser does not support audio playback.
    </audio>
-   <p class="soundtrack-note">Press play whenever you want a softer moment. ♥</p>
+   <button class="music-stop" id="musicToggle" type="button" aria-pressed="true">♫ Stop music</button>
+   <p class="soundtrack-note">A little melody to accompany your moment. ♥</p>
   </div>
   <div id="surprise">Captain, take a breath. This is your moment. You earned every bit of this celebration. 💛</div>
  </div>
@@ -252,7 +258,9 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
    <p>First, congratulations. Truly. I am so, so happy for you.</p>
    <p>I also owe you an apology. When you got this news, I didn't celebrate with you the way I should have. I wasn't able to express my happiness properly, and I understand why that hurt. You deserved excitement, warmth and someone making a big deal out of your achievement. I am sorry I didn't make you feel that in the moment.</p>
    <p>Please don't mistake my silence for a lack of happiness. I know this journey wasn't easy. After UPSC CSE, CDS, AFCAT and the disappointments along the way, you still found the courage to try again. I hope you give yourself credit for that. This selection is not just a result. It is a reminder that the difficult chapters did not defeat you.</p>
-   <p>I am proud of you, Mahima. Proud of your patience, your effort and the way you kept going. I wish I had said all of this sooner, but I didn't want to let the moment pass without saying it properly now.</p>
+   <p>I am proud of you, Mahima. Proud of your patience, your effort and the way you kept going. And I hope you never underestimate how beautiful your smile is. It has a way of making an ordinary moment feel lighter, and seeing you happy is genuinely one of the loveliest things.</p>
+   <p>I also want to thank you for the kindness you've shown me, and for being there and helping me when I needed it. Those moments mattered more than I may have said at the time. I remember them with real gratitude. Your kindness is one of the things I admire about you, and it makes me even happier to see good things come your way.</p>
+   <p>I wish I had celebrated this achievement properly when you first shared the news. I cannot turn back that moment, but I can make sure you hear this now: you deserve to be celebrated, appreciated and reminded of how much good you bring into the lives around you.</p>
    <p>So here's your celebration, Captain. No conditions, no 'but', no comparison with any other exam. Just you, your hard-earned success, and a very happy person cheering for you.</p>
    <p class="sign">Congratulations once again. ❤️<br><span class="signature">Always cheering for you</span></p>
   </article>
@@ -267,8 +275,6 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 </footer>
 </main>
 <script>
-
-document.getElementById('captainAudio').volume=0.24;
 
 const welcomeScreen=document.getElementById('welcomeScreen');
 const beginCelebration=document.getElementById('beginCelebration');
@@ -288,9 +294,25 @@ function launchConfetti(){
  }
  window.setTimeout(()=>{burst.replaceChildren()},6500);
 }
+const captainAudio=document.getElementById('captainAudio');
+const musicToggle=document.getElementById('musicToggle');
+captainAudio.volume=0.24;
+function syncMusicButton(){
+ const playing=!captainAudio.paused;
+ musicToggle.textContent=playing?'♫ Stop music':'♫ Play music';
+ musicToggle.setAttribute('aria-pressed',String(playing));
+}
+musicToggle.addEventListener('click',()=>{
+ if(captainAudio.paused){captainAudio.play().then(syncMusicButton).catch(syncMusicButton)}
+ else{captainAudio.pause();syncMusicButton()}
+});
+captainAudio.addEventListener('play',syncMusicButton);
+captainAudio.addEventListener('pause',syncMusicButton);
 beginCelebration.addEventListener('click',()=>{
  welcomeScreen.classList.add('is-leaving');
  launchConfetti();
+ // This click is the visitor's explicit gesture, allowing playback in browsers.
+ captainAudio.play().then(syncMusicButton).catch(syncMusicButton);
  window.setTimeout(()=>welcomeScreen.remove(),1100);
 });
 
