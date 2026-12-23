@@ -79,6 +79,14 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 @media(max-width:650px){.hero .wrap{padding:38px 18px;border-radius:23px}.hero:before{width:105vw}.music-toggle{right:12px;bottom:12px;padding:10px 13px}section:after{margin-top:52px}}
 @media(prefers-reduced-motion:reduce){.stars,.hero:before,.music-toggle .music-dot{animation:none}.photo-card,.photo-card img,.moment{transition:none}}
 
+
+/* Captain's quiet soundtrack */
+.soundtrack{width:min(330px,100%);margin:24px auto 0;padding:15px 17px 13px;border:1px solid rgba(226,197,143,.28);border-radius:18px;background:rgba(13,24,44,.58);backdrop-filter:blur(12px);text-align:left;box-shadow:0 12px 36px rgba(0,0,0,.14)}
+.soundtrack-label{display:flex;align-items:center;gap:9px;color:#ead8b5;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
+.soundtrack-label span{color:#d6b77e;font-size:1rem}
+.soundtrack audio{display:block;width:100%;height:34px;accent-color:#d6b77e}
+.soundtrack-note{margin:7px 0 0!important;color:#aebbd0!important;font-size:.72rem!important;text-align:center}
+
 </style>
 </head>
 <body>
@@ -94,6 +102,14 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
   <p>Some news deserves more than a quick message. Some victories deserve their own little universe.</p>
   <button class="cta" id="openBtn">Open your surprise ✨</button>
   <div class="hint">Best opened with the sound of your own happy thoughts.</div>
+  <div class="soundtrack">
+   <div class="soundtrack-label"><span>♫</span> A little soundtrack for you</div>
+   <audio id="captainAudio" controls preload="metadata" loop>
+    <source src="audio.mp3" type="audio/mpeg">
+    Your browser does not support audio playback.
+   </audio>
+   <p class="soundtrack-note">Press play whenever you want a softer moment. ♥</p>
+  </div>
   <div id="surprise">Captain, take a breath. This is your moment. You earned every bit of this celebration. 💛</div>
  </div>
 </header>
@@ -163,6 +179,8 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 </footer>
 </main>
 <script>
+
+document.getElementById('captainAudio').volume=0.24;
 document.getElementById('openBtn').addEventListener('click',()=>{
  const box=document.getElementById('surprise');
  box.style.display='block';
