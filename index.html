@@ -223,6 +223,22 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .replay-button{padding:12px 19px;font:600 .78rem Arial,sans-serif}
 @media(prefers-reduced-motion:reduce){.gallery-arrow,.wish-star,.replay-button,.envelope-button,.letter.is-open{transition:none;animation:none}}
 
+
+/* Final cinematic polish: ambient gold dust, scroll rhythm and soft light */
+#ambientParticles{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;contain:strict}
+.ambient-particle{position:absolute;top:105%;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#e8c88e;opacity:0;box-shadow:0 0 10px #e8c88e99,0 0 22px #e8c88e55;animation:particleRise var(--duration) linear var(--delay) infinite}
+@keyframes particleRise{0%{transform:translate3d(0,0,0) scale(.55);opacity:0}12%{opacity:var(--glow)}78%{opacity:var(--glow)}100%{transform:translate3d(var(--drift),-115vh,0) scale(1.2);opacity:0}}
+main{isolation:isolate}
+section{scroll-margin-top:26px}
+section:not(.hero){animation:sectionArrive .9s ease both}
+@keyframes sectionArrive{from{filter:brightness(.88)}to{filter:brightness(1)}}
+.reveal{will-change:opacity,transform}
+.reveal.visible{will-change:auto}
+.moment,.photo-card,.secret-message,.letter{backface-visibility:hidden}
+.gallery-arrow,.wish-star,.replay-button,.envelope-button,.secret-trigger,.music-toggle{ -webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #f5dfae;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#ambientParticles{display:none}.reveal{will-change:auto}section:not(.hero){animation:none}}
+
 </style>
 </head>
 <body>
@@ -239,6 +255,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
  </div>
 </div>
 <div class="celebration-burst" id="celebrationBurst" aria-hidden="true"></div>
+<div id="ambientParticles" aria-hidden="true"></div>
 
 <div id="scrollProgress" aria-hidden="true"></div>
 <div class="stars" aria-hidden="true"></div>
@@ -403,6 +420,20 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 const welcomeScreen=document.getElementById('welcomeScreen');
 const beginCelebration=document.getElementById('beginCelebration');
 const burst=document.getElementById('celebrationBurst');
+/* Lightweight ambient particles, created once and never intercepting input. */
+const ambientLayer=document.getElementById('ambientParticles');
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(let i=0;i<22;i++){
+  const mote=document.createElement('i');mote.className='ambient-particle';
+  mote.style.setProperty('--x',(Math.random()*100)+'%');
+  mote.style.setProperty('--size',(2+Math.random()*3)+'px');
+  mote.style.setProperty('--duration',(17+Math.random()*22)+'s');
+  mote.style.setProperty('--delay',(-Math.random()*35)+'s');
+  mote.style.setProperty('--drift',((Math.random()-.5)*100)+'px');
+  mote.style.setProperty('--glow',(0.22+Math.random()*.38).toFixed(2));
+  ambientLayer.appendChild(mote);
+ }
+}
 function launchConfetti(){
  const colors=['#e8c88e','#f6e6c6','#dba9b6','#a9bddf','#f4f1eb'];
  for(let i=0;i<105;i++){
@@ -529,8 +560,19 @@ document.getElementById('secretTrigger').addEventListener('click',()=>{
 });
 
 
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+/* Scroll progress is kept in sync with the existing top progress rail. */
+const progressRail=document.getElementById('scrollProgress');
+let progressTick=false;
+window.addEventListener('scroll',()=>{
+ if(progressTick)return;progressTick=true;
+ window.requestAnimationFrame(()=>{
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progressRail.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
+  progressTick=false;
+ });
+},{passive:true});
 </script>
 
 
