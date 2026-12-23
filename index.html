@@ -144,6 +144,33 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .music-stop:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .music-stop:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
+
+/* Postcard navigation, photo lightbox, letter reveal and closing keepsake */
+.gallery-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px auto 0}
+.gallery-arrow,.wish-star,.replay-button,.envelope-button{border:1px solid #d9c18c88;background:#14233d;color:#f4e8d4;border-radius:999px;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.gallery-arrow{width:42px;height:42px;font-size:1.2rem}
+.gallery-arrow:hover,.wish-star:hover,.replay-button:hover,.envelope-button:hover{transform:translateY(-2px);background:#263b5d}
+.gallery-count{min-width:58px;text-align:center;color:#e8c88e;font:600 .78rem Arial,sans-serif;letter-spacing:.12em}
+.photo-card img{cursor:zoom-in}
+.photo-lightbox{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:22px;background:#050a14ed;backdrop-filter:blur(12px)}
+.photo-lightbox.open{display:grid}
+.photo-lightbox img{max-width:min(92vw,1000px);max-height:78vh;object-fit:contain;border:8px solid #f5eadb;border-bottom-width:42px;border-radius:3px;box-shadow:0 25px 90px #000b}
+.lightbox-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border:1px solid #e8c88e88;border-radius:50%;background:#172640;color:#fff;font-size:1.4rem;cursor:pointer}
+.lightbox-caption{position:absolute;bottom:25px;left:20px;right:20px;text-align:center;color:#f4e8d4;font: .9rem Arial,sans-serif}
+.wishes{padding:78px 0 90px;text-align:center;background:radial-gradient(ellipse at center,#24395766,transparent 70%)}
+.wish-sky{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:18px;max-width:650px;margin:34px auto 0}
+.wish-star{width:58px;height:58px;border-radius:50%;font-size:1.45rem;color:#e8c88e;box-shadow:0 0 24px #e8c88e22}
+.wish-message{min-height:70px;max-width:540px;margin:25px auto 0;padding:20px;border:1px solid #e8c88e55;border-radius:16px;background:#14233dcc;color:#f4e8d4;font-size:1.05rem}
+.envelope-wrap{text-align:center;margin:30px auto 0}
+.envelope-button{padding:15px 24px;font:600 .86rem Arial,sans-serif;letter-spacing:.03em}
+.envelope-icon{display:block;font-size:2.7rem;margin-bottom:5px}
+.letter{display:none}
+.letter.is-open{display:block;animation:letterUnfold .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes letterUnfold{from{opacity:0;transform:translateY(20px) rotate(-1deg) scaleY(.15);transform-origin:top}to{opacity:1;transform:rotate(-.4deg) scaleY(1)}}
+.closing-note{margin:28px auto 20px;color:#e9dfd4;font-size:clamp(1.25rem,3vw,1.8rem);font-style:italic}
+.replay-button{padding:12px 19px;font:600 .78rem Arial,sans-serif}
+@media(prefers-reduced-motion:reduce){.gallery-arrow,.wish-star,.replay-button,.envelope-button,.letter.is-open{transition:none;animation:none}}
+
 </style>
 </head>
 <body>
@@ -218,7 +245,12 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
     <figcaption><strong>Simply Mahima</strong>The smile behind so many beautiful memories. ❤️</figcaption>
    </figure>
   </div>
-  <p class="gallery-hint">← SWIPE TO TURN THE NEXT POSTCARD →</p>
+  <div class="gallery-controls" aria-label="Postcard navigation">
+   <button class="gallery-arrow" id="galleryPrev" type="button" aria-label="Previous postcard">‹</button>
+   <span class="gallery-count" id="galleryCount" aria-live="polite">01 / 05</span>
+   <button class="gallery-arrow" id="galleryNext" type="button" aria-label="Next postcard">›</button>
+  </div>
+  <p class="gallery-hint">← SWIPE OR USE THE ARROWS TO TURN THE NEXT POSTCARD →</p>
  </div>
 </section>
 
@@ -249,7 +281,10 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
  <div class="wrap reveal">
   <div class="section-kicker">A note from me</div>
   <h2 class="section-title">Something I should have said sooner.</h2>
-  <article class="letter">
+  <div class="envelope-wrap">
+   <button class="envelope-button" id="openLetter" type="button" aria-expanded="false" aria-controls="captainLetter"><span class="envelope-icon">✉️</span>Open the letter meant for you</button>
+  </div>
+  <article class="letter" id="captainLetter">
    <h3>Dear Captain, ❤️</h3>
    <p>First of all, I really want to say this: I am so, so happy for you.</p>
    <p>I know this journey wasn't easy. I know there were moments when things didn't go the way you wanted, when you had to deal with disappointments, when the results didn't reflect the effort you had put in. But look at you now. You made it. And honestly, you deserve every bit of this happiness.</p>
@@ -265,11 +300,33 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
   </article>
  </div>
 </section>
+<section class="wishes">
+ <div class="wrap reveal">
+  <div class="section-kicker">A few wishes for your next chapter</div>
+  <h2 class="section-title">Pick a little star, Captain.</h2>
+  <p class="intro">There are a few things I hope life brings your way. Tap a star to uncover one.</p>
+  <div class="wish-sky">
+   <button class="wish-star" type="button" data-wish="May you always find the courage to chase the things that make your heart feel alive.">✦</button>
+   <button class="wish-star" type="button" data-wish="May the days ahead bring you peace, good health and countless reasons to smile.">✧</button>
+   <button class="wish-star" type="button" data-wish="May your hard work keep opening doors you once only dreamed about.">✦</button>
+   <button class="wish-star" type="button" data-wish="May you always be surrounded by people who celebrate you sincerely.">✧</button>
+   <button class="wish-star" type="button" data-wish="And whenever the journey gets difficult, may you remember how far you have already come.">✦</button>
+  </div>
+  <p class="wish-message" id="wishMessage" aria-live="polite">Your next little wish is waiting among the stars. ✨</p>
+ </div>
+</section>
+<div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+ <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photo">×</button>
+ <img id="lightboxImage" alt="">
+ <p class="lightbox-caption" id="lightboxCaption"></p>
+</div>
 <footer class="footer">
  <div class="wrap">
   <div class="heart">♥</div>
   <p>For Mahima, the Captain who kept sailing.</p>
-  <small>THIS MOMENT IS YOURS. ENJOY EVERY SECOND OF IT.</small>
+  <p class="closing-note">No matter where life takes you next, I hope you keep winning, Captain. ❤️</p>
+  <button class="replay-button" id="replayWelcome" type="button">↻ Relive the little celebration</button>
+  <small style="display:block;margin-top:18px">THIS MOMENT IS YOURS. ENJOY EVERY SECOND OF IT.</small>
  </div>
 </footer>
 </main>
@@ -321,6 +378,31 @@ document.getElementById('openBtn').addEventListener('click',()=>{
  document.getElementById('openBtn').textContent='A little more love, just for you ♥';
  box.scrollIntoView({behavior:'smooth',block:'center'});
 });
+
+/* Swipe-aware postcard controls and accessible lightbox */
+const gallery=document.querySelector('.photo-grid');
+const postcards=[...gallery.querySelectorAll('.photo-card')];
+const galleryCount=document.getElementById('galleryCount');
+function currentPostcard(){const center=gallery.scrollLeft+gallery.clientWidth/2;let best=0,dist=Infinity;postcards.forEach((card,i)=>{const d=Math.abs(card.offsetLeft+card.offsetWidth/2-center);if(d<dist){dist=d;best=i}});return best}
+function updateGalleryCount(){galleryCount.textContent=String(currentPostcard()+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0')}
+function moveGallery(step){const next=Math.max(0,Math.min(postcards.length-1,currentPostcard()+step));postcards[next].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+document.getElementById('galleryPrev').addEventListener('click',()=>moveGallery(-1));
+document.getElementById('galleryNext').addEventListener('click',()=>moveGallery(1));
+gallery.addEventListener('scroll',()=>{window.requestAnimationFrame(updateGalleryCount)},{passive:true});
+updateGalleryCount();
+const lightbox=document.getElementById('photoLightbox'),lightboxImage=document.getElementById('lightboxImage'),lightboxCaption=document.getElementById('lightboxCaption');
+postcards.forEach(card=>card.querySelector('img').addEventListener('click',()=>{const img=card.querySelector('img');lightboxImage.src=img.src;lightboxImage.alt=img.alt;lightboxCaption.textContent=card.querySelector('figcaption').innerText;lightbox.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lightboxClose').focus()}));
+function closeLightbox(){lightbox.classList.remove('open');document.body.style.overflow=''}
+document.getElementById('lightboxClose').addEventListener('click',closeLightbox);
+lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLightbox()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
+/* The letter is revealed on request, preserving the complete approved wording. */
+const letterButton=document.getElementById('openLetter'),captainLetter=document.getElementById('captainLetter');
+letterButton.addEventListener('click',()=>{const open=captainLetter.classList.toggle('is-open');letterButton.setAttribute('aria-expanded',String(open));letterButton.innerHTML=open?'<span class="envelope-icon">💌</span>Close the letter':'<span class="envelope-icon">✉️</span>Open the letter meant for you';if(open)captainLetter.scrollIntoView({behavior:'smooth',block:'start'})});
+document.querySelectorAll('.wish-star').forEach(star=>star.addEventListener('click',()=>{document.getElementById('wishMessage').textContent=star.dataset.wish}));
+/* Replay brings back the welcome screen without forcing audio to restart. */
+document.getElementById('replayWelcome').addEventListener('click',()=>{welcomeScreen.classList.remove('is-leaving');welcomeScreen.style.display='grid';welcomeScreen.classList.remove('is-leaving');window.scrollTo({top:0,behavior:'smooth'});});
+
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
