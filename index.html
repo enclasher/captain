@@ -88,14 +88,18 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .soundtrack-note{margin:7px 0 0!important;color:#aebbd0!important;font-size:.72rem!important;text-align:center}
 
 
-/* Expanded six-photo keepsake gallery */
-.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1040px;gap:18px}
-.photo-grid .photo-card{display:flex;flex-direction:column}
-.photo-grid .photo-card img{width:100%;height:310px;min-height:0;object-fit:cover}
+/* Swipeable postcard gallery */
+.photo-grid{display:flex;gap:18px;max-width:1040px;margin:36px auto 0;padding:12px max(18px,calc((100% - 620px)/2)) 24px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:max(18px,calc((100% - 620px)/2));overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#e8c88e66 transparent}
+.photo-grid .photo-card{flex:0 0 min(620px,82vw);display:flex;flex-direction:column;scroll-snap-align:center;transform:rotate(-.7deg);border:1px solid #d8c08b88;border-radius:8px;background:linear-gradient(145deg,#f8f0e5,#e8ddce);padding:11px;box-shadow:0 22px 65px #0007}
+.photo-grid .photo-card:nth-child(even){transform:rotate(.7deg)}
+.photo-grid .photo-card img{width:100%;height:clamp(280px,58vw,470px);min-height:0;object-fit:cover;border-radius:3px}
 .photo-grid .photo-card.portrait img{object-position:center 28%}
-.photo-grid .photo-card figcaption{flex:1}
-@media(max-width:760px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.photo-grid .photo-card img{height:235px}.photo-grid .photo-card figcaption{padding:12px;font-size:.76rem}}
-@media(max-width:430px){.photo-grid{grid-template-columns:1fr}.photo-grid .photo-card img{height:auto;max-height:440px;object-fit:cover}}
+.photo-grid .photo-card figcaption{flex:1;padding:15px 10px 8px;color:#344057;font: .84rem/1.5 Arial,sans-serif}
+.photo-grid .photo-card figcaption strong{color:#987b59;font:normal 1.25rem Georgia,serif}
+.photo-grid::-webkit-scrollbar{height:5px}
+.photo-grid::-webkit-scrollbar-thumb{background:#e8c88e66;border-radius:99px}
+.gallery-hint{text-align:center;margin:12px 0 0;color:#b6c3d8;font: .74rem Arial,sans-serif;letter-spacing:.08em}
+@media(max-width:650px){.photo-grid{gap:13px;padding-inline:9vw;scroll-padding-inline:9vw}.photo-grid .photo-card{flex-basis:82vw;padding:8px}.photo-grid .photo-card img{height:clamp(260px,105vw,430px)}.photo-grid .photo-card figcaption{padding:12px 8px 7px;font-size:.78rem}}
 
 
 /* A gentle cinematic welcome and celebration burst */
@@ -214,6 +218,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
     <figcaption><strong>Simply Mahima</strong>The smile behind so many beautiful memories. ❤️</figcaption>
    </figure>
   </div>
+  <p class="gallery-hint">← SWIPE TO TURN THE NEXT POSTCARD →</p>
  </div>
 </section>
 
