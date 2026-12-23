@@ -482,7 +482,7 @@ document.getElementById('openBtn').addEventListener('click',()=>{
 const gallery=document.querySelector('.photo-grid');
 const postcards=[...gallery.querySelectorAll('.photo-card')];
 const galleryCount=document.getElementById('galleryCount');
-let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,isDragging=false;
+let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,dragY=0,isDragging=false,dragAxis=null,activePointerId=null;
 function renderDeck(){postcards.forEach((card,i)=>{card.classList.remove('deck-active','deck-next','deck-third','deck-hidden','deck-out-left','deck-out-right');const d=(i-activePostcard+postcards.length)%postcards.length;if(d===0)card.classList.add('deck-active');else if(d===1)card.classList.add('deck-next');else if(d===2)card.classList.add('deck-third');else card.classList.add('deck-hidden');card.setAttribute('aria-hidden',String(d!==0));});galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');}
 let galleryAnimating=false;
 function clearSwipeCue(card){card.removeAttribute('data-swipe');card.removeAttribute('data-swipe-label')}
@@ -509,33 +509,42 @@ function moveGallery(step){
 }
 document.getElementById('galleryPrev').addEventListener('click',()=>moveGallery(-1));
 document.getElementById('galleryNext').addEventListener('click',()=>moveGallery(1));
-gallery.addEventListener('pointerdown',e=>{if(e.target.closest('button')||galleryAnimating)return;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;isDragging=true;gallery.setPointerCapture(e.pointerId)});
-gallery.addEventListener('pointermove',e=>{
- if(!isDragging)return;
- dragX=e.clientX-dragStartX;
- const vertical=e.clientY-dragStartY;
- if(Math.abs(dragX)>Math.abs(vertical)){
-  const card=postcards[activePostcard];
-  card.style.transition='none';
-  card.style.transform='translate3d('+dragX+'px,'+Math.min(16,Math.abs(dragX)*.035)+'px,0) rotate('+(dragX/12)+'deg) scale('+(1-Math.min(.035,Math.abs(dragX)/5000))+')';
-  card.style.opacity=String(Math.max(.62,1-Math.abs(dragX)/850));
-  if(Math.abs(dragX)>28){card.dataset.swipe=dragX<0?'left':'right';card.dataset.swipeLabel=dragX<0?'NEXT':'BACK'}else clearSwipeCue(card);
- }
+gallery.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||galleryAnimating||activePointerId!==null)return;
+ activePointerId=e.pointerId;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;dragY=0;dragAxis=null;isDragging=true;
+ gallery.setPointerCapture(e.pointerId);
 });
-function finishDrag(){
- if(!isDragging)return;
- isDragging=false;
+gallery.addEventListener('pointermove',e=>{
+ if(!isDragging||e.pointerId!==activePointerId)return;
+ const dx=e.clientX-dragStartX,dy=e.clientY-dragStartY;
+ if(!dragAxis&&Math.hypot(dx,dy)>7)dragAxis=Math.abs(dx)>Math.abs(dy)*1.12?'horizontal':'vertical';
+ if(dragAxis!=='horizontal')return;
+ dragX=dx;dragY=dy;
  const card=postcards[activePostcard];
- if(dragX<-90||dragX>90){clearSwipeCue(card);card.style.transition='';card.style.opacity='';moveGallery(dragX<0?1:-1)}
- else{
+ const rotation=Math.max(-12,Math.min(12,dragX*.045));
+ const lift=Math.max(-10,Math.min(10,dragY*.16));
+ const scale=1-Math.min(.025,Math.abs(dragX)/7000);
+ card.style.transition='none';
+ card.style.transform='translate3d('+dragX+'px,'+lift+'px,0) rotate('+rotation+'deg) scale('+scale+')';
+ card.style.opacity=String(Math.max(.72,1-Math.abs(dragX)/1050));
+ if(Math.abs(dragX)>28){card.dataset.swipe=dragX<0?'left':'right';card.dataset.swipeLabel=dragX<0?'NEXT':'BACK'}else clearSwipeCue(card);
+});
+function finishDrag(e){
+ if(!isDragging||e.pointerId!==activePointerId)return;
+ isDragging=false;activePointerId=null;
+ const card=postcards[activePostcard];
+ if(dragAxis==='horizontal'&&(dragX<-105||dragX>105)){
+  clearSwipeCue(card);card.style.transition='';card.style.opacity='';moveGallery(dragX<0?1:-1);
+ }else{
   clearSwipeCue(card);
-  card.style.transition='transform .38s cubic-bezier(.2,.85,.2,1),opacity .3s ease';
+  card.style.transition='transform .34s cubic-bezier(.2,.85,.2,1),opacity .3s ease';
   card.style.transform='';card.style.opacity='';
-  window.setTimeout(()=>{card.style.transition=''},390);
+  window.setTimeout(()=>{card.style.transition=''},350);
  }
- dragX=0;
+ dragX=0;dragY=0;dragAxis=null;
 }
 gallery.addEventListener('pointerup',finishDrag);gallery.addEventListener('pointercancel',finishDrag);
+gallery.addEventListener('lostpointercapture',e=>{if(isDragging&&e.pointerId===activePointerId)finishDrag(e)});
 renderDeck();
 /* The letter is revealed on request, preserving the complete approved wording. */
 const letterButton=document.getElementById('openLetter'),captainLetter=document.getElementById('captainLetter');
