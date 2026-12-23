@@ -257,7 +257,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
    <span class="gallery-count" id="galleryCount" aria-live="polite">01 / 05</span>
    <button class="gallery-arrow" id="galleryNext" type="button" aria-label="Next postcard">›</button>
   </div>
-  <p class="gallery-hint">← SWIPE OR USE THE ARROWS TO TURN THE NEXT POSTCARD →</p>
+  <p class="gallery-hint">DRAG A PHOTO LEFT OR RIGHT TO SWIPE THROUGH THE MEMORIES</p>
  </div>
 </section>
 
@@ -392,12 +392,26 @@ const postcards=[...gallery.querySelectorAll('.photo-card')];
 const galleryCount=document.getElementById('galleryCount');
 let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,isDragging=false;
 function renderDeck(){postcards.forEach((card,i)=>{card.classList.remove('deck-active','deck-next','deck-third','deck-hidden','deck-out-left','deck-out-right');const d=(i-activePostcard+postcards.length)%postcards.length;if(d===0)card.classList.add('deck-active');else if(d===1)card.classList.add('deck-next');else if(d===2)card.classList.add('deck-third');else card.classList.add('deck-hidden');card.setAttribute('aria-hidden',String(d!==0));});galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');}
-function moveGallery(step){const card=postcards[activePostcard];card.classList.remove('deck-active');card.classList.add(step>0?'deck-out-left':'deck-out-right');activePostcard=(activePostcard+step+postcards.length)%postcards.length;renderDeck();}
+let galleryAnimating=false;
+function moveGallery(step){
+ if(galleryAnimating)return;
+ galleryAnimating=true;
+ const card=postcards[activePostcard];
+ card.style.transition='transform .48s cubic-bezier(.18,.72,.25,1),opacity .38s ease';
+ card.style.transform='translate3d('+(step>0?135:-135)+'%, -12px, 0) rotate('+(step>0?22:-22)+'deg)';
+ card.style.opacity='0';
+ activePostcard=(activePostcard+step+postcards.length)%postcards.length;
+ galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');
+ window.setTimeout(()=>{
+  card.style.transition='';card.style.transform='';card.style.opacity='';
+  renderDeck();galleryAnimating=false;
+ },480);
+}
 document.getElementById('galleryPrev').addEventListener('click',()=>moveGallery(-1));
 document.getElementById('galleryNext').addEventListener('click',()=>moveGallery(1));
-gallery.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;isDragging=true;gallery.setPointerCapture(e.pointerId)});
-gallery.addEventListener('pointermove',e=>{if(!isDragging)return;dragX=e.clientX-dragStartX;if(Math.abs(dragX)>Math.abs(e.clientY-dragStartY)){const card=postcards[activePostcard];card.style.transition='none';card.style.transform='translate3d('+dragX+'px,0,0) rotate('+(dragX/22)+'deg)'}}); 
-function finishDrag(){if(!isDragging)return;isDragging=false;const card=postcards[activePostcard];card.style.transition='';card.style.transform='';if(dragX<-65)moveGallery(1);else if(dragX>65)moveGallery(-1);dragX=0}
+gallery.addEventListener('pointerdown',e=>{if(e.target.closest('button')||galleryAnimating)return;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;isDragging=true;gallery.setPointerCapture(e.pointerId)});
+gallery.addEventListener('pointermove',e=>{if(!isDragging)return;dragX=e.clientX-dragStartX;if(Math.abs(dragX)>Math.abs(e.clientY-dragStartY)){const card=postcards[activePostcard];card.style.transition='none';card.style.transform='translate3d('+dragX+'px,'+Math.min(12,Math.abs(dragX)*.025)+'px,0) rotate('+(dragX/13)+'deg)';card.style.opacity=String(Math.max(.55,1-Math.abs(dragX)/650))}});
+function finishDrag(){if(!isDragging)return;isDragging=false;const card=postcards[activePostcard];if(dragX<-85||dragX>85){card.style.transition='';card.style.opacity='';moveGallery(dragX<0?1:-1)}else{card.style.transition='transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s ease';card.style.transform='';card.style.opacity='';window.setTimeout(()=>{card.style.transition=''},340)}dragX=0}
 gallery.addEventListener('pointerup',finishDrag);gallery.addEventListener('pointercancel',finishDrag);
 renderDeck();
 /* The letter is revealed on request, preserving the complete approved wording. */
