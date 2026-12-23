@@ -369,7 +369,7 @@ beginCelebration.addEventListener('click',()=>{
  launchConfetti();
  // This click is the visitor's explicit gesture, allowing playback in browsers.
  captainAudio.play().then(syncMusicButton).catch(syncMusicButton);
- window.setTimeout(()=>welcomeScreen.remove(),1100);
+ window.setTimeout(()=>{welcomeScreen.style.display='none'},1100);
 });
 
 document.getElementById('openBtn').addEventListener('click',()=>{
@@ -401,7 +401,7 @@ const letterButton=document.getElementById('openLetter'),captainLetter=document.
 letterButton.addEventListener('click',()=>{const open=captainLetter.classList.toggle('is-open');letterButton.setAttribute('aria-expanded',String(open));letterButton.innerHTML=open?'<span class="envelope-icon">💌</span>Close the letter':'<span class="envelope-icon">✉️</span>Open the letter meant for you';if(open)captainLetter.scrollIntoView({behavior:'smooth',block:'start'})});
 document.querySelectorAll('.wish-star').forEach(star=>star.addEventListener('click',()=>{document.getElementById('wishMessage').textContent=star.dataset.wish}));
 /* Replay brings back the welcome screen without forcing audio to restart. */
-document.getElementById('replayWelcome').addEventListener('click',()=>{welcomeScreen.classList.remove('is-leaving');welcomeScreen.style.display='grid';welcomeScreen.classList.remove('is-leaving');window.scrollTo({top:0,behavior:'smooth'});});
+document.getElementById('replayWelcome').addEventListener('click',()=>{welcomeScreen.style.display='grid';welcomeScreen.classList.remove('is-leaving');window.scrollTo({top:0,behavior:'smooth'});});
 
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
