@@ -88,19 +88,26 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .soundtrack-note{margin:7px 0 0!important;color:#aebbd0!important;font-size:.72rem!important;text-align:center}
 
 
-/* Swipeable postcard gallery */
-.photo-grid{display:flex;gap:18px;max-width:1040px;margin:36px auto 0;padding:12px max(18px,calc((100% - 620px)/2)) 24px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:max(18px,calc((100% - 620px)/2));overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#e8c88e66 transparent}
-.photo-grid .photo-card{flex:0 0 min(620px,82vw);display:flex;flex-direction:column;scroll-snap-align:center;transform:rotate(-.7deg);border:1px solid #d8c08b88;border-radius:8px;background:linear-gradient(145deg,#f8f0e5,#e8ddce);padding:11px;box-shadow:0 22px 65px #0007}
-.photo-grid .photo-card:nth-child(even){transform:rotate(.7deg)}
-.photo-grid .photo-card img{width:100%;height:clamp(280px,58vw,470px);min-height:0;object-fit:cover;border-radius:3px}
+/* Premium stacked photo deck: swipe or tap controls, no dating-app cues */
+.photo-grid{position:relative;display:block;width:min(620px,calc(100% - 28px));height:clamp(390px,72vw,610px);max-width:620px;margin:38px auto 0;padding:0;overflow:visible;touch-action:pan-y;scroll-snap-type:none}
+.photo-grid .photo-card{position:absolute;inset:0;display:flex;flex-direction:column;flex:initial;width:100%;height:100%;padding:12px;border:1px solid #d8c08b99;border-radius:22px;background:linear-gradient(145deg,#f8f0e5,#e8ddce);box-shadow:0 26px 75px #0008;transform-origin:50% 92%;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .35s ease,box-shadow .35s ease;cursor:grab;user-select:none}
+.photo-grid .photo-card:active{cursor:grabbing}
+.photo-grid .photo-card img{display:block;width:100%;height:calc(100% - 66px);min-height:0;object-fit:cover;border-radius:12px;cursor:zoom-in}
 .photo-grid .photo-card.portrait img{object-position:center 28%}
-.photo-grid .photo-card figcaption{flex:1;padding:15px 10px 8px;color:#344057;font: .84rem/1.5 Arial,sans-serif}
+.photo-grid .photo-card figcaption{flex:0 0 66px;padding:12px 10px 3px;color:#344057;font: .84rem/1.45 Arial,sans-serif}
 .photo-grid .photo-card figcaption strong{color:#987b59;font:normal 1.25rem Georgia,serif}
-.photo-grid::-webkit-scrollbar{height:5px}
-.photo-grid::-webkit-scrollbar-thumb{background:#e8c88e66;border-radius:99px}
+.photo-grid .photo-card.deck-active{z-index:5;opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(1);box-shadow:0 28px 85px #0009}
+.photo-grid .photo-card.deck-next{z-index:4;opacity:.82;transform:translate3d(0,12px,0) rotate(2.4deg) scale(.965);pointer-events:none}
+.photo-grid .photo-card.deck-third{z-index:3;opacity:.55;transform:translate3d(0,23px,0) rotate(-2.5deg) scale(.93);pointer-events:none}
+.photo-grid .photo-card.deck-hidden{z-index:1;opacity:0;transform:translate3d(0,35px,0) scale(.9);pointer-events:none}
+.photo-grid .photo-card.deck-out-left{z-index:8;opacity:0;transform:translate3d(-115%,18px,0) rotate(-16deg) scale(.94);pointer-events:none}
+.photo-grid .photo-card.deck-out-right{z-index:8;opacity:0;transform:translate3d(115%,18px,0) rotate(16deg) scale(.94);pointer-events:none}
+.gallery-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px auto 0}
+.gallery-arrow{width:44px;height:44px;border:1px solid #d9c18c88;border-radius:50%;background:#14233d;color:#f4e8d4;font-size:1.35rem;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.gallery-arrow:hover{transform:translateY(-2px);background:#263b5d}
+.gallery-count{min-width:62px;text-align:center;color:#e8c88e;font:600 .78rem Arial,sans-serif;letter-spacing:.12em}
 .gallery-hint{text-align:center;margin:12px 0 0;color:#b6c3d8;font: .74rem Arial,sans-serif;letter-spacing:.08em}
-@media(max-width:650px){.photo-grid{gap:13px;padding-inline:9vw;scroll-padding-inline:9vw}.photo-grid .photo-card{flex-basis:82vw;padding:8px}.photo-grid .photo-card img{height:clamp(260px,105vw,430px)}.photo-grid .photo-card figcaption{padding:12px 8px 7px;font-size:.78rem}}
-
+@media(max-width:650px){.photo-grid{width:calc(100% - 42px);height:clamp(380px,128vw,570px);margin-top:32px}.photo-grid .photo-card{padding:9px;border-radius:18px}.photo-grid .photo-card img{height:calc(100% - 62px);border-radius:10px}.photo-grid .photo-card figcaption{flex-basis:62px;padding:10px 7px 2px;font-size:.77rem}.photo-grid .photo-card figcaption strong{font-size:1.12rem}}
 
 /* A gentle cinematic welcome and celebration burst */
 .welcome-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:26px;background:radial-gradient(ellipse at 50% 42%,#283d60 0,#111d35 48%,#080f20 100%);text-align:center;transition:opacity 1s ease,visibility 1s ease;overflow:hidden}
@@ -379,23 +386,20 @@ document.getElementById('openBtn').addEventListener('click',()=>{
  box.scrollIntoView({behavior:'smooth',block:'center'});
 });
 
-/* Swipe-aware postcard controls and accessible lightbox */
+/* Swipeable stacked deck with pointer gestures and accessible arrow controls */
 const gallery=document.querySelector('.photo-grid');
 const postcards=[...gallery.querySelectorAll('.photo-card')];
 const galleryCount=document.getElementById('galleryCount');
-function currentPostcard(){const center=gallery.scrollLeft+gallery.clientWidth/2;let best=0,dist=Infinity;postcards.forEach((card,i)=>{const d=Math.abs(card.offsetLeft+card.offsetWidth/2-center);if(d<dist){dist=d;best=i}});return best}
-function updateGalleryCount(){galleryCount.textContent=String(currentPostcard()+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0')}
-function moveGallery(step){const next=Math.max(0,Math.min(postcards.length-1,currentPostcard()+step));postcards[next].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+let activePostcard=0,dragStartX=0,dragStartY=0,dragX=0,isDragging=false;
+function renderDeck(){postcards.forEach((card,i)=>{card.classList.remove('deck-active','deck-next','deck-third','deck-hidden','deck-out-left','deck-out-right');const d=(i-activePostcard+postcards.length)%postcards.length;if(d===0)card.classList.add('deck-active');else if(d===1)card.classList.add('deck-next');else if(d===2)card.classList.add('deck-third');else card.classList.add('deck-hidden');card.setAttribute('aria-hidden',String(d!==0));});galleryCount.textContent=String(activePostcard+1).padStart(2,'0')+' / '+String(postcards.length).padStart(2,'0');}
+function moveGallery(step){const card=postcards[activePostcard];card.classList.remove('deck-active');card.classList.add(step>0?'deck-out-left':'deck-out-right');activePostcard=(activePostcard+step+postcards.length)%postcards.length;renderDeck();}
 document.getElementById('galleryPrev').addEventListener('click',()=>moveGallery(-1));
 document.getElementById('galleryNext').addEventListener('click',()=>moveGallery(1));
-gallery.addEventListener('scroll',()=>{window.requestAnimationFrame(updateGalleryCount)},{passive:true});
-updateGalleryCount();
-const lightbox=document.getElementById('photoLightbox'),lightboxImage=document.getElementById('lightboxImage'),lightboxCaption=document.getElementById('lightboxCaption');
-postcards.forEach(card=>card.querySelector('img').addEventListener('click',()=>{const img=card.querySelector('img');lightboxImage.src=img.src;lightboxImage.alt=img.alt;lightboxCaption.textContent=card.querySelector('figcaption').innerText;lightbox.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lightboxClose').focus()}));
-function closeLightbox(){lightbox.classList.remove('open');document.body.style.overflow=''}
-document.getElementById('lightboxClose').addEventListener('click',closeLightbox);
-lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLightbox()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
+gallery.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dragStartX=e.clientX;dragStartY=e.clientY;dragX=0;isDragging=true;gallery.setPointerCapture(e.pointerId)});
+gallery.addEventListener('pointermove',e=>{if(!isDragging)return;dragX=e.clientX-dragStartX;if(Math.abs(dragX)>Math.abs(e.clientY-dragStartY)){const card=postcards[activePostcard];card.style.transition='none';card.style.transform='translate3d('+dragX+'px,0,0) rotate('+(dragX/22)+'deg)'}}); 
+function finishDrag(){if(!isDragging)return;isDragging=false;const card=postcards[activePostcard];card.style.transition='';card.style.transform='';if(dragX<-65)moveGallery(1);else if(dragX>65)moveGallery(-1);dragX=0}
+gallery.addEventListener('pointerup',finishDrag);gallery.addEventListener('pointercancel',finishDrag);
+renderDeck();
 /* The letter is revealed on request, preserving the complete approved wording. */
 const letterButton=document.getElementById('openLetter'),captainLetter=document.getElementById('captainLetter');
 letterButton.addEventListener('click',()=>{const open=captainLetter.classList.toggle('is-open');letterButton.setAttribute('aria-expanded',String(open));letterButton.innerHTML=open?'<span class="envelope-icon">💌</span>Close the letter':'<span class="envelope-icon">✉️</span>Open the letter meant for you';if(open)captainLetter.scrollIntoView({behavior:'smooth',block:'start'})});
