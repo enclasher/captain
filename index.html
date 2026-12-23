@@ -216,18 +216,21 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 
 /* Mahima's full moon: soft lunar glow behind the existing star field */
 .moonlight{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.full-moon{position:absolute;top:clamp(38px,8vh,105px);right:clamp(24px,11vw,170px);width:clamp(118px,19vw,245px);aspect-ratio:1;border-radius:50%;opacity:.88;
+.full-moon{position:absolute;top:clamp(38px,8vh,105px);right:clamp(24px,11vw,170px);width:clamp(118px,19vw,245px);aspect-ratio:1;border-radius:50%;opacity:.94;
  background:
- radial-gradient(ellipse at 27% 30%,#ffffff30 0 4%,transparent 5%),
- radial-gradient(ellipse at 68% 22%,#687b9b28 0 7%,transparent 8%),
- radial-gradient(ellipse at 72% 63%,#71809a25 0 9%,transparent 10%),
- radial-gradient(ellipse at 37% 72%,#6e7e9820 0 6%,transparent 7%),
- radial-gradient(circle at 34% 28%,#fffdf0 0,#f5efd9 38%,#d9d9d0 72%,#aab8c9 100%);
- box-shadow:0 0 24px 8px #e8e8d955,0 0 75px 30px #c7d7f044,0 0 180px 75px #9db9e52a,inset -18px -12px 32px #63718a55,inset 10px 8px 25px #fff9;
-}
-.full-moon:before,.full-moon:after{content:"";position:absolute;border-radius:50%;background:#7c879b18;filter:blur(1px)}
-.full-moon:before{width:18%;height:13%;left:20%;top:56%;box-shadow:62px -75px 0 -5px #7c879b18,92px 35px 0 -8px #7c879b20}
-.full-moon:after{width:10%;height:8%;right:23%;top:35%;box-shadow:-75px 44px 0 -3px #7c879b20}
+ radial-gradient(ellipse at 27% 25%,#5b606b55 0 3.2%,#b8b9b5 3.8%,transparent 6.5%),
+ radial-gradient(ellipse at 68% 20%,#6268754d 0 5%,#bfc0ba 5.7%,transparent 8%),
+ radial-gradient(ellipse at 72% 62%,#59616c55 0 7%,#c5c5bd 7.8%,transparent 10%),
+ radial-gradient(ellipse at 36% 72%,#636a7350 0 4%,#c3c4bd 5%,transparent 7.5%),
+ radial-gradient(ellipse at 48% 45%,#777d8450 0 8%,#d0d0c8 9%,transparent 13%),
+ radial-gradient(ellipse at 20% 48%,#656d7650 0 3%,transparent 6%),
+ radial-gradient(ellipse at 56% 82%,#62697545 0 5%,transparent 8%),
+ radial-gradient(circle at 38% 34%,#f4f2e8 0,#deded6 46%,#b8bdc1 78%,#8996a5 100%);
+ box-shadow:0 0 18px 5px #e8e8d944,0 0 62px 24px #c7d7f044,0 0 150px 62px #9db9e526,inset -22px -15px 34px #303c5055,inset 12px 8px 26px #fff8;
+ filter:contrast(1.08) saturate(.48);
+ overflow:hidden}
+.full-moon:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(ellipse at 38% 46%,#6e77800a 0 1px,#ffffff08 2px 3px,transparent 4px 8px);mix-blend-mode:multiply;opacity:.8}
+.full-moon:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 42%,#303b4c22 100%);box-shadow:inset -18px -8px 32px #17243b66}
 .stars{z-index:1;opacity:.62}
 @media(max-width:650px){.full-moon{top:5vh;right:5vw;width:clamp(112px,31vw,170px);opacity:.72}}
 @media(prefers-reduced-motion:reduce){.full-moon{animation:none}}
