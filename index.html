@@ -89,7 +89,7 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 
 
 /* Layered playing-card deck */
-.photo-grid{position:relative;display:block;width:min(620px,calc(100% - 34px));height:clamp(390px,72vw,610px);max-width:620px;margin:38px auto 0;padding:0;overflow:visible;touch-action:pan-y;isolation:isolate}
+.photo-grid{position:relative;display:block;width:min(620px,calc(100% - 34px));height:clamp(390px,72vw,610px);max-width:620px;margin:38px auto 0;padding:0;overflow:visible;touch-action:pan-y;isolation:isolate;perspective:1100px}
 .photo-grid .photo-card{position:absolute;inset:0;display:flex;flex-direction:column;width:100%;height:100%;padding:12px;border:1px solid #d8c08b;border-radius:22px;background:linear-gradient(145deg,#fff8ec,#e8ddce);box-shadow:0 25px 70px #0008;transform-origin:50% 88%;transition:transform .38s cubic-bezier(.2,.75,.25,1),opacity .3s ease;cursor:grab;user-select:none;-webkit-user-select:none;backface-visibility:hidden}
 .photo-grid .photo-card:active{cursor:grabbing}
 .photo-grid .photo-card img{display:block;width:100%;height:calc(100% - 66px);min-height:0;object-fit:cover;border-radius:12px;pointer-events:none;-webkit-user-drag:none}
@@ -152,6 +152,11 @@ section:after{content:"";display:block;width:68px;height:1px;margin:70px auto 0;
 .gallery-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px auto 0}
 .gallery-arrow,.wish-star,.replay-button,.envelope-button{border:1px solid #d9c18c88;background:#14233d;color:#f4e8d4;border-radius:999px;cursor:pointer;transition:transform .2s ease,background .2s ease}
 .gallery-arrow{width:42px;height:42px;font-size:1.2rem}
+.gallery-arrow{display:grid;place-items:center;min-width:54px;min-height:54px;border:1px solid #d8bd87;border-radius:50%;background:linear-gradient(145deg,#fff8e9,#d8c49f);color:#17243b;box-shadow:0 8px 24px #0004;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.gallery-arrow:active{transform:scale(.92)}
+.gallery-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:25px}
+.gallery-count{min-width:76px;text-align:center;letter-spacing:.16em;font:600 .78rem Arial,sans-serif;color:var(--gold)}
+
 .gallery-arrow:hover,.wish-star:hover,.replay-button:hover,.envelope-button:hover{transform:translateY(-2px);background:#263b5d}
 .gallery-count{min-width:58px;text-align:center;color:#e8c88e;font:600 .78rem Arial,sans-serif;letter-spacing:.12em}
 .photo-card img{cursor:zoom-in}
@@ -501,15 +506,26 @@ function renderDeck(){
 }
 function stepDeck(step){
  if(animating)return;
- const card=postcards[activePostcard],width=gallery.clientWidth;
+ const outgoing=postcards[activePostcard];
+ const nextIndex=(activePostcard+step+postcards.length)%postcards.length;
+ const incoming=postcards[nextIndex];
  animating=true;
- card.style.transition='transform 380ms cubic-bezier(.22,.75,.2,1),opacity 300ms ease';
- card.style.transform='translate3d('+(step>0?width*1.25:-width*1.25)+'px,-18px,0) rotate('+(step>0?23:-23)+'deg)';
- card.style.opacity='.05';
+ /* Flashcard page-turn: current photo folds away, next one turns into view. */
+ outgoing.style.transition='transform 320ms cubic-bezier(.55,.05,.7,.25),opacity 260ms ease';
+ outgoing.style.transform='perspective(1100px) rotateY('+(step>0?-78:78)+'deg) translateZ(-28px) scale(.96)';
+ outgoing.style.opacity='.08';
+ incoming.style.transition='none';
+ incoming.style.transform='perspective(1100px) rotateY('+(step>0?78:-78)+'deg) translateZ(-28px) scale(.96)';
+ incoming.style.opacity='.08';
+ incoming.style.zIndex='8';
  window.setTimeout(()=>{
-  activePostcard=(activePostcard+step+postcards.length)%postcards.length;
-  clearDeckStyles();renderDeck();animating=false;
- },390);
+  activePostcard=nextIndex;
+  renderDeck();
+  incoming.style.transition='transform 360ms cubic-bezier(.2,.75,.2,1),opacity 300ms ease';
+  incoming.style.transform='perspective(1100px) rotateY(0deg) translateZ(0) scale(1)';
+  incoming.style.opacity='1';
+  window.setTimeout(()=>{clearDeckStyles();renderDeck();animating=false},370);
+ },270);
 }
 document.getElementById('galleryPrev').addEventListener('click',()=>stepDeck(-1));
 document.getElementById('galleryNext').addEventListener('click',()=>stepDeck(1));
